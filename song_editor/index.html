@@ -335,6 +335,16 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:224px minmax(0,1fr) 
         </div>
       </div>
       <div class="sec">
+        <h3>编辑 EDIT</h3>
+        <div class="playrow">
+          <button class="btn small" id="btnCopy" title="复制选中的音符 (Ctrl+C)">复制</button>
+          <button class="btn small" id="btnCut" title="剪切选中的音符 (Ctrl+X)">剪切</button>
+          <button class="btn small" id="btnPaste" title="粘贴到 HIT 判定线所在拍 (Ctrl+V)">粘贴</button>
+        </div>
+        <button class="btn small" id="btnDeleteSel" style="width:100%;justify-content:center;margin-top:6px" title="删除所有选中的音符 (Del)">删除选中</button>
+        <div class="hint" style="margin-top:6px">点击音符选择 · Ctrl+点击 多选 · Ctrl+拖动 框选 · 拖动已选音符整体移动</div>
+      </div>
+      <div class="sec">
         <h3>部位 PART</h3>
         <div class="partrow" id="partRow">
           <div class="partbtn" data-part="0" title="手 HAND · 速度 100~127 (Q)"><img data-img="n1h" alt=""><span>手 HAND</span></div>
@@ -460,8 +470,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:224px minmax(0,1fr) 
         <span class="kbd">空格</span> 播放/暂停 · <span class="kbd">Home</span> 定位首个音符 · <span class="kbd">G</span> 显示/隐藏网格 · <span class="kbd">Del</span> 删除选中<br>
         <span class="kbd">←</span>/<span class="kbd">→</span> 选中音符改 X 列 · <span class="kbd">↑</span>/<span class="kbd">↓</span> 改时间（按吸附步长）<br>
         <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> 撤销 / 重做 · <span class="kbd">右键</span> 取消拖拽<br>
-        <b>舞台</b>：选择工具拖动音符改 X/Y；其他工具直接点画面按当前拍放置；双击音符在时间轴定位。<br>
-        <b>时间轴</b>：选择工具点空白处 = 把该拍跳到 HIT 判定线（按吸附对齐），按住上下拖可连续擦洗；滚轮按当前吸附步长滚动；长按音符底部把手上下拖动改拍数；双击音符删除。<br>
+        <span class="kbd">Ctrl+C</span> / <span class="kbd">Ctrl+X</span> / <span class="kbd">Ctrl+V</span> 复制 / 剪切 / 粘贴（粘贴到 HIT 判定线所在拍）· <span class="kbd">Ctrl+A</span> 全选当前难度<br>
+        <span class="kbd">Ctrl</span>+点击音符 加选 / 取消选中 · <span class="kbd">Ctrl</span>+在空白处拖动 框选；多选后拖动任一选中音符会整体移动<br>
+        <b>舞台</b>：拖动音符改 X/Y（任何工具下拖动已有音符都是移动，点击不会重复放置）；点空白处按当前工具放置；双击音符在时间轴定位。<br>
+        <b>时间轴</b>：任意工具下拖动已有音符都是移动；选择工具点空白处 = 把该拍跳到 HIT 判定线（按吸附对齐），按住上下拖可连续擦洗；滚轮按当前吸附步长滚动；长按音符底部把手上下拖动改拍数；双击音符删除。拖拽链 Shift+点击 / 回车结束只把最后一点作为终点，不会多生成点。<br>
         <b>人物按钮</b>（播放条「人物」）：开关画面中的人物模型，用来对照游戏内模型站位与 7×7 音符区域的关系。
       </div>
     </div>
@@ -689,8 +701,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:224px minmax(0,1fr) 
 
 
 
+
+
 <script id="i18nDict">
-const I18N = {"谱面编辑器": ["Chart Editor", "譜面エディター"], "v0.8.0 · 独立歌曲MOD / 快捷键": ["v0.8.0 · Standalone SongMod / Shortcuts", "v0.8.0 · 独立SongsMod / ショートカット"], "曲名": ["Title", "曲名"], "作者": ["Artist", "アーティスト"], "— 选择歌曲 —": ["— Select a song —", "— 曲を選択 —"], "请先在下拉里选择一首歌曲": ["Select a song from the dropdown first", "まずドロップダウンから曲を選択してください"], "载入歌曲": ["Load song", "曲を読み込む"], "导入 CSV": ["Import CSV", "CSV をインポート"], "💾 保存": ["💾 Save", "💾 保存"], "＋ 新建歌曲": ["＋ New song", "＋ 新規楽曲"], "编辑歌曲信息": ["Edit song info", "楽曲情報を編集"], "删除歌曲": ["Delete song", "楽曲を削除"], "⚙ 设置": ["⚙ Settings", "⚙ 設定"], "工具": ["Tools", "ツール"], "选择 / 移动": ["Select / Move", "選択 / 移動"], "V · 点音符后在实机画面拖动改 X/Y": ["V · Click a note, then drag on the stage to change X/Y", "V · 音符をクリック後、ステージでドラッグして X/Y を変更"], "常规": ["Normal", "通常"], "滑动": ["Sweep", "スワイプ"], "长按": ["Hold", "ロング"], "拖拽链": ["Drag chain", "ドラッグチェーン"], "部位 PART": ["PART", "部位 PART"], "手 HAND": ["HAND", "手 HAND"], "膝 KNEE": ["KNEE", "膝 KNEE"], "脚 FOOT": ["FOOT", "足 FOOT"], "音高位置 Y（八度行 R1~R7）": ["Pitch row Y (octave R1~R7)", "音高行 Y（オクターブ R1~R7）"], "X = 列 0~6": ["X = column 0~6", "X = 列 0~6"], "（横向 7 列 C D E F G A B），": ["(7 columns C D E F G A B),", "（横 7 列 C D E F G A B）、"], "Y = 行 0~6": ["Y = row 0~6", "Y = 行 0~6"], "（纵向 7 行，下低 R1 → 上高 R7；按钮显示 R1~R7，即 Y=0~6）。这里选择新音符所在的 Y 行；音符的真实落点直接看中间的实机画面（点「▦ 格子」可显示 7×7 格与坐标轴），或在实机画面 / 时间轴上点击放置。也可用": ["(7 rows, low R1 at bottom → high R7 at top; buttons show R1~R7, i.e. Y=0~6). Pick the Y row for new notes; the real landing spot is shown on the stage in the center (press \"▦ Grid\" to show the 7×7 cells and axes), or click on the stage / timeline to place. You can also use", "（縦 7 行、下が低い R1 → 上が高い R7。ボタンは R1~R7、つまり Y=0~6）。新規音符の Y 行を選択します。実際の着地点は中央のステージで確認してください（「▦ グリッド」で 7×7 マスと座標軸を表示）。ステージ／タイムラインをクリックして配置もできます。以下でも切り替え可能："], "切换。": ["to switch.", "で切り替え。"], "吸附 SNAP": ["SNAP", "スナップ SNAP"], "1 拍 = 480 tick。游戏常规音符时长 ≤99 tick，滑动 100~199 tick，长按 ≥200 tick 且必须是整拍。": ["1 beat = 480 ticks. Normal note duration ≤99 ticks, sweep 100~199 ticks, hold ≥200 ticks and must be whole beats.", "1 拍 = 480 ティック。通常音符の長さ ≤99、スワイプ 100~199、ロング ≥200 で整数拍である必要があります。"], "音频试听": ["Audio preview", "オーディオ試聴"], "🎵 选择音频 (ogg / mp3 / wav)": ["🎵 Choose audio (ogg / mp3 / wav)", "🎵 オーディオを選択 (ogg / mp3 / wav)"], "尚未载入音频（不影响编辑与导出）": ["No audio loaded (does not affect editing or export)", "オーディオ未読込（編集・書き出しに影響しません）"], "▶ 播放": ["▶ Play", "▶ 再生"], "⏮ 开头": ["⏮ Start", "⏮ 先頭"], "循环": ["Loop", "ループ"], "命中音效": ["Hit sound", "ヒット音"], "时间轴缩放": ["Timeline zoom", "タイムライン拡大縮小"], "窄": ["Narrow", "狭"], "宽": ["Wide", "広"], "? 玩法 / 操作说明": ["? How to play / Controls", "? 遊び方 / 操作説明"], "↑ 定位音符": ["↑ Locate note", "↑ 音符を検索"], "◀ 1 拍": ["◀ 1 beat", "◀ 1 拍"], "1 拍 ▶": ["1 beat ▶", "1 拍 ▶"], "预显": ["Lead-in", "予告"], "2 拍": ["2 beats", "2 拍"], "4 拍": ["4 beats", "4 拍"], "6 拍": ["6 beats", "6 拍"], "8 拍": ["8 beats", "8 拍"], "▦ 格子": ["▦ Grid", "▦ グリッド"], "游戏人物": ["Game avatar", "ゲーム人物"], "仅视野": ["Visible only", "表示範囲のみ"], "中间为实机画面：音符按游戏内落点；「游戏人物」为游戏内模型与默认站位，「仅视野」只显示时间轴视野内可见的音符": ["Center is the in-game view: notes land at their real positions; \"Game avatar\" shows the in-game model at its default pose, \"Visible only\" shows only notes inside the timeline view.", "中央はゲーム内の画面です。音符は実際の着地点に表示されます。「ゲーム人物」はゲーム内モデルとデフォルト姿勢、「表示範囲のみ」はタイムライン表示内の音符だけを表示します。"], "就绪": ["Ready", "準備完了"], "时间轴": ["Timeline", "タイムライン"], "〰 波形": ["〰 Waveform", "〰 波形"], "纵轴=时间 · 横轴=X 列 · 滚轮按吸附滚动 · Ctrl+滚轮缩放": ["Vertical = time · Horizontal = X column · Scroll by snap · Ctrl+scroll to zoom", "縦軸 = 時間 · 横軸 = X 列 · スクロールでスナップ移動 · Ctrl+スクロールで拡大縮小"], "音频偏移": ["Audio offset", "オーディオオフセット"], "归零": ["Reset", "リセット"], "关闭": ["Close", "閉じる"], "游戏玩法与谱面格式": ["How to play & chart format", "遊び方と譜面形式"], "颜色 = 部位 = 速度区间": ["Color = part = velocity range", "色 = 部位 = 速度範囲"], "■ 蓝 HAND": ["■ Blue HAND", "■ 青 HAND"], "velocity 100~127 · 手拍": ["velocity 100~127 · hand tap", "velocity 100~127 · 手"], "■ 绿 KNEE": ["■ Green KNEE", "■ 緑 KNEE"], "velocity 50~99 · 膝抬": ["velocity 50~99 · knee raise", "velocity 50~99 · 膝"], "■ 粉 FOOT": ["■ Pink FOOT", "■ ピンク FOOT"], "velocity 1~49 · 脚踩": ["velocity 1~49 · foot stomp", "velocity 1~49 · 足"], "音符类型 = offVel 与时长": ["Note type = offVel and duration", "音符タイプ = offVel と長さ"], "offVel=64 且时长 ≤99 tick → 常规": ["offVel=64 & duration ≤99 ticks → Normal", "offVel=64 かつ長さ ≤99 → 通常"], "时长 100~199 tick → 滑动 Sweep": ["duration 100~199 ticks → Sweep", "長さ 100~199 → スワイプ"], "时长 ≥200 tick 且为整拍 → 长按 Hold": ["duration ≥200 ticks & whole beats → Hold", "長さ ≥200 かつ整数拍 → ロング"], "offVel=10+d 起点 / d 轨迹点 / 20+d 终点 → 拖拽链（d=0~9）": ["offVel=10+d start / d path / 20+d end → Drag chain (d=0~9)", "offVel=10+d 始点 / d 経路 / 20+d 終点 → ドラッグチェーン (d=0~9)"], "位置 = 音高 = 游戏内 X / Y": ["Position = pitch = in-game X / Y", "位置 = 音高 = ゲーム内 X / Y"], "（左→右 C D E F G A B），": ["(left→right C D E F G A B),", "（左→右 C D E F G A B）、"], "（下→上 R1~R7 八度）。": ["(bottom→top R1~R7 octaves).", "（下→上 R1~R7 オクターブ）。"], "格子编号 idx = Y×7 + X（0~48），就是游戏里音符固定的落点；时间只决定它何时该被击中。": ["Cell index idx = Y×7 + X (0~48) is the note's fixed landing spot in-game; time only decides when it is hit.", "マス番号 idx = Y×7 + X（0~48）はゲーム内での音符の固定着地点です。時間はhitされるタイミングだけを決めます。"], "MIDI 音高 = 36 + 12×Y + [0,2,4,5,7,9,11][X]。": ["MIDI pitch = 36 + 12×Y + [0,2,4,5,7,9,11][X].", "MIDI 音高 = 36 + 12×Y + [0,2,4,5,7,9,11][X]。"], "时间单位 tick：1 拍 = 480 tick，BPM 由 Tempo 微秒/拍换算。": ["Time unit tick: 1 beat = 480 ticks, BPM is derived from Tempo microseconds/beat.", "時間単位 tick：1 拍 = 480 ティック、BPM は Tempo（マイクロ秒/拍）から換算。"], "编辑器操作 / 快捷键": ["Editor controls / shortcuts", "エディタ操作 / ショートカット"], "选择 ·": ["Select ·", "選択 ·"], "常规 ·": ["Normal ·", "通常 ·"], "滑动 ·": ["Sweep ·", "スワイプ ·"], "长按 ·": ["Hold ·", "ロング ·"], "拖拽": ["Drag", "ドラッグ"], "手/膝/脚 ·": ["hand/knee/foot ·", "手/膝/足 ·"], "切换八度行": ["switch octave row", "オクターブ行を切替"], "空格": ["Space", "スペース"], "播放/暂停 ·": ["Play/Pause ·", "再生/一時停止 ·"], "定位首个音符 ·": ["Locate first note ·", "最初の音符へ ·"], "显示/隐藏网格 ·": ["Show/hide grid ·", "グリッド表示/非表示 ·"], "删除选中": ["Delete selected", "選択を削除"], "选中音符改 X 列 ·": ["Change X column of selected ·", "選択音符の X 列を変更 ·"], "改时间（按吸附步长）": ["Change time (by snap step)", "時間を変更（スナップ単位）"], "撤销 / 重做 ·": ["Undo / Redo ·", "元に戻す / やり直し ·"], "右键": ["Right click", "右クリック"], "取消拖拽": ["Cancel drag", "ドラッグを取消"], "舞台": ["Stage", "ステージ"], "：选择工具拖动音符改 X/Y；其他工具直接点画面按当前拍放置；双击音符在时间轴定位。": [": with the Select tool, drag a note to change X/Y; with other tools, click the stage to place at the current beat; double-click a note to locate it on the timeline.", "：選択ツールで音符をドラッグして X/Y を変更。他のツールは画面をクリックして現在の拍に配置。音符をダブルクリックでタイムライン上に位置指定。"], "：选择工具点空白处 = 把该拍跳到 HIT 判定线（按吸附对齐），按住上下拖可连续擦洗；滚轮按当前吸附步长滚动；长按音符底部把手上下拖动改拍数；双击音符删除。": [": with Select, clicking empty space jumps that beat to the HIT line (snap aligned); drag up/down to scrub continuously; scroll moves by the current snap step; drag the handle at the bottom of a hold to change its beats; double-click a note to delete it.", "：選択ツールで空白をクリックするとその拍が HIT 判定線へ移動（スナップ適用）。上下ドラッグで連続サーチ、ホイールでスナップ単位に移動、ロング音符下部のハンドルを上下して拍数変更、音符をダブルクリックで削除。"], "人物按钮": ["Avatar button", "人物ボタン"], "（播放条「人物」）：开关画面中的人物模型，用来对照游戏内模型站位与 7×7 音符区域的关系。": ["(the \"Avatar\" button on the transport): toggles the character model to compare its in-game pose with the 7×7 note area.", "（再生バー「人物」）：画面内の人物モデルの表示を切替え、ゲーム内の姿勢と 7×7 音符エリアの関係を確認できます。"], "舞台显示开关": ["Stage display toggles", "ステージ表示トグル"], "播放条「仅视野」：开启后，中间舞台": ["The \"Visible only\" toggle: when on, the center stage", "再生バー「表示範囲のみ」：オンにすると中央ステージは"], "只显示当前时间轴画布上可见的音符": ["shows only notes currently visible on the timeline canvas", "タイムライン表示内の音符のみを表示します"], "（可见拍段 bot~top 内的音符，一个不多一个不少），视野外、其他难度、预显窗口里的音符一律不显示；滚动/缩放时间轴时同步变化，不再受「预显」拍数限制。": ["(exactly the notes in the visible beat range bot~top, no more no less); notes outside the view, in other difficulties, or in the lead-in window are hidden; it follows scroll/zoom and is no longer limited by the Lead-in setting.", "（表示拍範囲 bot~top の音符のみ、それ以上でもそれ以下でもありません）。表示外、他難易度、予告ウィンドウの音符は非表示。スクロール／ズームに同期し、「予告」拍数の制限を受けません。"], "滑动、拖拽、长按这些在时间上有延长的音符，其延长区域会以半透明显示": ["Notes with duration (sweep, drag, hold) show their extended region semi-transparently", "スワイプ・ドラッグ・ロングなど時間的に延長のある音符は、延長領域が半透明で表示されます"], "（长按为格内半透明持续带、拖拽链为节点间的半透明轨迹带），只有两端节点都在视野内才画。关闭时恢复按「预显」拍数只显示快到拍的音符。「游戏人物」开关游戏内默认服装模型，「▦ 格子」开关 7×7 位置格与坐标轴（快捷键 G）。": ["(hold = translucent band inside the cell, drag = translucent path between nodes); drawn only when both ends are visible. When off, the stage falls back to the Lead-in setting. \"Game avatar\" toggles the in-game default outfit model; \"▦ Grid\" toggles the 7×7 cells and axes (shortcut G).", "（ロングはマス内の半透明バンド、ドラッグはノード間の半透明軌道）。両端が表示内の場合のみ描画されます。オフ時は「予告」拍数に戻ります。「ゲーム人物」はゲーム内デフォルト衣装モデルの切替、「▦ グリッド」は 7×7 マスと座標軸の切替（ショートカット G）。"], "游戏内人物模型 / 默认站位": ["In-game character model / default pose", "ゲーム内キャラクターモデル / デフォルト姿勢"], "播放条「游戏人物」显示的是从游戏资源里直接提取的默认服装模型（resources.assets 里的 Mesh 与贴图），按 level6 的": ["The \"Game avatar\" button shows the default outfit model extracted directly from game resources (Mesh and textures in resources.assets), projected with level6's", "再生バー「ゲーム人物」はゲームリソースから直接抽出したデフォルト衣装モデル（resources.assets の Mesh とテクスチャ）を、level6 の"], "（pos 0, 0.565, 2；fov 60；1920×1080 全屏）与": ["(pos 0, 0.565, 2; fov 60; 1920×1080 full screen) and", "（pos 0, 0.565, 2；fov 60；1920×1080 全画面）と"], "（localPosition 0,-0.3,0；localScale 0.85）投影得到的默认位置：屏幕 x=652~1268、y=266~981。用来对照人物站位与 7×7 音符区域（x=582~1338、y=216~972）的关系，按钮可随时开关。": ["(localPosition 0,-0.3,0; localScale 0.85), giving the default position: screen x=652~1268, y=266~981. Use it to compare the pose with the 7×7 note area (x=582~1338, y=216~972). Toggle anytime.", "（localPosition 0,-0.3,0；localScale 0.85）で投影したデフォルト位置：画面 x=652~1268、y=266~981。人物の姿勢と 7×7 音符エリア（x=582~1338、y=216~972）の関係を確認できます。ボタンでいつでも切替可能。"], "位置 / 坐标说明": ["Position / coordinate reference", "位置 / 座標の説明"], "游戏代码落点（1920×1080 画面，原点左上）：": ["In-game landing spot (1920×1080 screen, origin top-left):", "ゲームコード上の着地点（1920×1080 画面、原点は左上）："], "，其中 X = 列 0~6（左→右 C D E F G A B），Y = 行 0~6（下→上 R1 最低 → R7 最高）。格子编号 idx = Y×7 + X。默认隐藏 7×7 网格与坐标轴，播放条「▦ 格子」（快捷键 G）可随时打开对照。": [", where X = column 0~6 (left→right C D E F G A B), Y = row 0~6 (bottom→top R1 lowest → R7 highest). Cell index idx = Y×7 + X. The 7×7 grid and axes are hidden by default; press \"▦ Grid\" on the transport (shortcut G) to show them.", "。X = 列 0~6（左→右 C D E F G A B）、Y = 行 0~6（下→上 R1 最低 → R7 最高）。マス番号 idx = Y×7 + X。7×7 グリッドと座標軸はデフォルト非表示で、再生バーの「▦ グリッド」（ショートカット G）で表示できます。"], "新建歌曲 / 删除歌曲": ["New song / Delete song", "新規楽曲 / 削除"], "歌曲管理里点「📁 选择并扫描歌曲文件夹」选中": ["In song management, click \"📁 Choose & scan songs folder\" and select", "楽曲管理で「📁 フォルダを選択してスキャン」をクリックし、"], "，会直接扫描里面已有的歌曲（song.json / chart.csv / 音频 / 封面）；「＋ 新建歌曲」只需填": ["to scan existing songs (song.json / chart.csv / audio / cover); \"＋ New song\" only needs", "を選択すると既存の曲（song.json / chart.csv / オーディオ / カバー）をスキャンします。「＋ 新規楽曲」は以下のみ入力："], "艺术家名": ["Artist name", "アーティスト名"], "音频": ["Audio", "オーディオ"], "封面": ["Cover", "カバー"], "要编辑的难度": ["Difficulty to edit", "編集する難易度"], "和三个": ["and three", "と 3 つの"], "难度等级": ["difficulty levels", "難易度レベル"], "（写进 song.json 的 levels）；": ["(written to song.json levels);", "（song.json の levels に記録）；"], "文件夹名由曲名自动生成": ["Folder name is generated from the title", "フォルダ名は曲名から自動生成"], "（重名自动加 _2、_3…），创建后直接写进该文件夹。顶栏「编辑歌曲信息」可随时改这些信息。": ["(duplicates get _2, _3...), files are written straight into that folder. Use \"Edit song info\" in the top bar to change these anytime.", "（重複は _2、_3... が付きます）。作成後はそのフォルダへ直接書き込まれます。これらの情報は上部の「楽曲情報を編集」でいつでも変更できます。"], "选择封面后会打开": ["Choosing a cover opens the", "カバーを選択すると"], "封面预览与取景": ["cover preview & crop", "カバープレビューとトリミング"], "窗口：滑块": ["window: the slider", "ウィンドウ：スライダーで"], "等比缩放": ["scales proportionally", "等比縮尺"], "、在左侧预览上拖动调": [", drag on the left preview to adjust", "、左のプレビューをドラッグして"], "位置": ["position", "位置"], "，右侧同步显示最终 2:1 封面和游戏选歌卡片框（551×310，按资源尺寸推导，不是截图）；确认后输出 2048×1024 的 cover.jpg，也可随时点「✂ 重新预览 / 调整封面」重新取景。": [", the right side shows the final 2:1 cover and the in-game card frame (551×310, derived from asset sizes, not a screenshot); confirming outputs a 2048×1024 cover.jpg. Press \"✂ Re-preview / adjust cover\" anytime to re-crop.", "、右側には最終的な 2:1 カバーとゲーム内カード枠（551×310、リソース寸法から算出、スクリーンショットではありません）が同期表示されます。確定すると 2048×1024 の cover.jpg を出力。「✂ カバーを再プレビュー／調整」でいつでも再トリミングできます。"], "选择音频后会自动打开": ["Choosing audio automatically opens the", "オーディオを選択すると自動で"], "预览音频片段": ["preview clip editor", "プレビュー音声クリップ"], "窗口：游戏里的试听是独立文件（": ["window: the in-game preview is a separate file (", "ウィンドウ：ゲーム内の試聴は独立ファイル（"], "的": ["'s", "の"], "），不是主音频自动截取。拖动波形开始/结束手柄或输入秒数，点「试听这一段」确认，再点「生成预览音频」写入": ["), not an automatic cut of the main audio. Drag the start/end handles or enter seconds, press \"Play this clip\" to confirm, then \"Generate preview audio\" to write", "）で、メイン音声からの自動切り出しではありません。波形の開始／終了ハンドルをドラッグするか秒数を入力し、「この部分を試聴」で確認後、「プレビュー音声を生成」で"], "；不生成则游戏里静音。": ["; if not generated, the game is silent.", "に書き込みます。生成しない場合、ゲーム内は無音です。"], "保存按钮": ["Save button", "保存ボタン"], "在顶栏（💾 保存）：只要运行游戏根目录的「启动谱面编辑器.bat」（它会先启动本地服务器），新建歌曲会": ["in the top bar (💾 Save): run \"Launch Chart Editor.bat\" in the game root (it starts the local server first), and new songs will", "上部（💾 保存）：ゲームルートの「譜面エディタ起動.bat」を実行（ローカルサーバーを先に起動）すると、新規楽曲は"], "立即在": ["immediately", "すぐに"], "里生成文件夹并写入文件": ["create a folder inside and write files", "内にフォルダを作成してファイルを書き込みます"], "，之后每次点保存都": ["; every later Save will", "。以降の保存はすべて"], "直接写进游戏目录": ["write straight into the game folder", "ゲームディレクトリへ直接書き込まれます"], "，重启游戏即可读取——不用再手动选文件夹授权。服务器没启动时会回退为下载成品 zip，仍需手动放进": ["— restart the game to read it, no manual folder authorization needed. If the server is not running, it falls back to downloading a finished zip, which you still need to place into", "。ゲームを再起動すれば読み込まれます。フォルダの手動認証は不要です。サーバーが起動していない場合は完成 zip のダウンロードに切り替わり、手動で"], "保存写入": ["Saving writes", "保存では"], "（若生成）、": ["(if generated),", "（生成時）、"], "。详情与封面比例见「⚙ 设置」。": [". See \"⚙ Settings\" for details and cover ratio.", "を書き込みます。詳細とカバー比率は「⚙ 設定」を参照。"], "「删除歌曲」或列表里的「删除」都会先弹": ["\"Delete song\" or \"Delete\" in the list first shows a", "「楽曲を削除」またはリストの「削除」は最初に"], "二次确认": ["confirmation dialog", "確認ダイアログ"], "；确认后移除项目、谱面，并（若已连接）删除游戏目录里对应文件夹。": ["; confirming removes the project and chart, and (if connected) deletes the matching folder in the game directory.", "を表示します。確認するとプロジェクトと譜面を削除し、（接続済みなら）ゲームディレクトリの該当フォルダも削除します。"], "放进游戏": ["Put into the game", "ゲームに入れる"], "双击游戏根目录的": ["Double-click", "ゲームルートの"], "启动谱面编辑器.bat": ["Launch Chart Editor.bat", "譜面エディタ起動.bat"], "：它先启动本地服务器（游戏也在用），再打开编辑器，状态栏显示「已连接游戏本地服务器」。": ["in the game root: it starts the local server (also used by the game), then opens the editor; the status bar shows \"Connected to game local server\".", "をダブルクリック：ローカルサーバー（ゲームも使用）を起動し、エディタを開きます。ステータスバーに「ゲームローカルサーバーに接続」と表示されます。"], "「＋ 新建歌曲」填好信息 → 创建的瞬间就在": ["Fill in \"＋ New song\" → the moment you create it, a folder is made in", "「＋ 新規楽曲」に情報を入力 → 作成した瞬間に"], "custom_songs/<文件夹>/": ["custom_songs/<folder>/", "custom_songs/<フォルダ>/"], "生成文件夹并写入文件；已有的歌曲会自动扫描出来。": ["and files are written; existing songs are scanned automatically.", "にフォルダを作成してファイルを書き込みます。既存の曲は自動スキャンされます。"], "编辑谱面，随时点顶栏": ["Edit the chart, and press the top bar's", "譜面を編集し、上部の"], "，直接写入": ["anytime to write directly into", "をいつでも押すと"], "下的 chart.csv / song.json / audio.* / intro.wav（若生成）/ cover.*。": ["chart.csv / song.json / audio.* / intro.wav (if generated) / cover.*.", "に chart.csv / song.json / audio.* / intro.wav（生成時）/ cover.* を直接書き込みます。"], "封面按": ["Make the cover", "カバーは"], "（推荐 2048×1024 jpg）制作并预览取景；试听音频按需生成，见「⚙ 设置」；然后重启游戏。": ["(2048×1024 jpg recommended) and preview the crop; generate preview audio as needed (see \"⚙ Settings\"); then restart the game.", "（2048×1024 jpg 推奨）で作成し、トリミングを確認。試聴音声は必要に応じて生成（「⚙ 設定」参照）。その後ゲームを再起動します。"], "新曲会排在选歌列表末尾，资源编号自动为": ["New songs appear at the end of the song list with asset numbers", "新曲は選曲リストの末尾に追加され、リソース番号は自動で"], "…（按文件夹名排序）。若状态栏提示「本地服务器未启动」，请先运行「启动谱面编辑器.bat」。": ["... (sorted by folder name). If the status bar says \"Local server not running\", run \"Launch Chart Editor.bat\" first.", "...（フォルダ名順）。ステータスバーに「ローカルサーバー未起動」と表示されたら、先に「譜面エディタ起動.bat」を実行してください。"], "新建歌曲 / 歌曲管理": ["New song / Song management", "新規楽曲 / 楽曲管理"], "歌曲文件夹（_custom_songs）": ["Songs folder (_custom_songs)", "楽曲フォルダ (_custom_songs)"], "📁 选择并扫描歌曲文件夹": ["📁 Choose & scan songs folder", "📁 フォルダを選択してスキャン"], "重新扫描": ["Rescan", "再スキャン"], "本地服务器未启动：点此可手动选中 custom_songs 文件夹授权写入；或运行游戏根目录的「启动谱面编辑器.bat」自动连接。": ["Local server not running: click here to manually select the custom_songs folder and grant write access; or run \"Launch Chart Editor.bat\" in the game root to connect automatically.", "ローカルサーバー未起動：ここをクリックして custom_songs フォルダを手動選択し、書込権限を付与できます。またはゲームルートの「譜面エディタ起動.bat」を実行すると自動接続します。"], "歌曲名（写入 song.json 的 title）": ["Song title (title in song.json)", "曲名（song.json の title）"], "艺术家名（artist）": ["Artist name (artist)", "アーティスト名（artist）"], "BPM（谱面速度）": ["BPM (chart speed)", "BPM（譜面速度）"], "音频文件（ogg / mp3 / wav）": ["Audio file (ogg / mp3 / wav)", "オーディオファイル (ogg / mp3 / wav)"], "选择后会自动打开预览片段编辑；导出时按所选文件名下载": ["Selecting opens the preview clip editor; export downloads under the chosen file name", "選択するとプレビュークリップ編集が開きます。書き出し時は選択したファイル名でダウンロード"], "游戏试听预览音频（可选，独立文件）": ["In-game preview audio (optional, separate file)", "ゲーム内試聴音声（任意、独立ファイル）"], "✂ 选择 / 生成预览片段": ["✂ Choose / generate preview clip", "✂ プレビュークリップを選択／生成"], "未生成时游戏里是静音；生成后写入 intro.wav": ["If not generated, the game is silent; when generated it writes intro.wav", "未生成の場合はゲーム内で無音。生成すると intro.wav に書き込みます"], "封面图片（jpg / png，规格见「⚙ 设置」）": ["Cover image (jpg / png, see \"⚙ Settings\")", "カバー画像 (jpg / png、仕様は「⚙ 設定」参照)"], "选择后会打开封面预览与取景；文件名自动写进 song.json": ["Selecting opens the cover preview & crop; the file name is written to song.json automatically", "選択するとカバープレビューとトリミングが開きます。ファイル名は自動で song.json に記録"], "✂ 重新预览 / 调整封面": ["✂ Re-preview / adjust cover", "✂ カバーを再プレビュー／調整"], "新建歌曲：连接本地服务器时（运行「启动谱面编辑器.bat」），会立即在 custom_songs 里建好子文件夹并写入 song.json / chart.csv / 音频 / 封面。": ["New song: when connected to the local server (run \"Launch Chart Editor.bat\"), a subfolder is created in custom_songs immediately and song.json / chart.csv / audio / cover are written.", "新規楽曲：ローカルサーバー接続時（「譜面エディタ起動.bat」を実行）は custom_songs 内にサブフォルダを即作成し、song.json / chart.csv / オーディオ / カバーを書き込みます。"], "文件夹名按歌曲名自动生成": ["Folder name is generated from the song title", "フォルダ名は曲名から自動生成"], "要编辑的难度（新建后自动切到这个难度）": ["Difficulty to edit (auto-selected after creating)", "編集する難易度（作成後に自動切替）"], "难度等级（写进 song.json 的 levels，游戏选歌列表显示的 t_diff_ez / nm / hd）": ["Difficulty levels (written to song.json levels; shown as t_diff_ez / nm / hd in the song list)", "難易度レベル（song.json の levels に記録、選曲リストでは t_diff_ez / nm / hd として表示）"], "创建歌曲": ["Create song", "楽曲を作成"], "保存谱面用顶栏的「💾 保存」；封面比例等规格见「⚙ 设置」。": ["Save the chart with the top bar's \"💾 Save\"; see \"⚙ Settings\" for cover ratio and other specs.", "譜面の保存は上部の「💾 保存」を使用。カバー比率などの仕様は「⚙ 設定」を参照。"], "已有歌曲": ["Existing songs", "既存の楽曲"], "设置 · 游戏文件规格": ["Settings · Game file specs", "設定 · ゲームファイル仕様"], "歌曲封面比例（按游戏资源实测）": ["Cover ratio (measured from game assets)", "カバー比率（ゲームリソース実測）"], "游戏内封面资源": ["In-game cover assets", "ゲーム内カバーリソース"], "Tracks/jpg/<曲目号>": ["Tracks/jpg/<track no.>", "Tracks/jpg/<曲番号>"], "是": ["is", "は"], "（例如 031 号封面），": ["(e.g. track 031 cover),", "（例：031 番のカバー）、"], "Tracks/png/<曲目号>": ["Tracks/png/<track no.>", "Tracks/png/<曲番号>"], "；两者都是": ["; both are", "。どちらも"], "2:1 横图": ["2:1 landscape", "2:1 横画像"], "选歌列表的封面框 UI 素材": ["Song list cover frame UI assets", "選曲リストのカバー枠 UI 素材"], "与": ["and", "と"], "为": ["are", "は"], "，遮罩": [", mask", "、マスク"], "为 492 × 283（≈1.74:1）。": ["is 492 × 283 (≈1.74:1).", "は 492 × 283（≈1.74:1）。"], "自制谱封面请按 2:1 制作，推荐 2048×1024 或 1024×512 的 .jpg": ["Make custom covers at 2:1, recommended 2048×1024 or 1024×512 .jpg", "自作譜面のカバーは 2:1 で作成してください。2048×1024 または 1024×512 の .jpg を推奨"], "），\n        主体放中间并留出裁切余量：显示框比 2:1 更方，边缘会被裁掉一小圈。也可给 .png，文件名写进 song.json 的 cover 字段。": ["), keep the subject centered with crop margin: the display frame is squarer than 2:1, so edges get trimmed slightly. .png also works; the file name goes into song.json's cover field.", "）、主体は中央に配置しトリミング余量を確保してください。表示枠は 2:1 より四角に近く、端がわずかに切れます。.png も使用可能で、ファイル名は song.json の cover フィールドに記録されます。"], "数据来源：": ["Data source:", "データ出典："], "的 Texture2D（Tracks/jpg/*、Tracks/png/*、track-thumbnail-*）\n        与": ["'s Texture2D (Tracks/jpg/*, Tracks/png/*, track-thumbnail-*) and", "の Texture2D（Tracks/jpg/*、Tracks/png/*、track-thumbnail-*）と"], "的 ResourceManager 容器键。": ["'s ResourceManager container keys.", "の ResourceManager コンテナキー。"], "文件与目录规则（Global 静态字段 / 本地服务器）": ["File & folder rules (Global static fields / local server)", "ファイルとフォルダの規則（Global 静的フィールド / ローカルサーバー）"], "歌曲目录：": ["Songs folder:", "楽曲フォルダ："], "_custom_songs/<文件夹名>/": ["_custom_songs/<folder>/", "_custom_songs/<フォルダ>/"], "，文件夹名由编辑器按曲名自动生成（重名加序号），按文件夹名排序分配资源号": [", folder name is generated from the title by the editor (duplicates get a number), asset numbers are assigned by folder name order", "、フォルダ名は曲名からエディタが自動生成（重複時は番号付与）。リソース番号はフォルダ名順に割り当てられ"], "，排在选歌列表末尾。": [", placed at the end of the song list.", "、選曲リストの末尾に配置されます。"], "（也支持 mp3 / wav）；": ["(mp3 / wav also supported);", "（mp3 / wav も対応）；"], "试听预览是独立文件": ["The preview audio is a separate file", "試聴音声は独立ファイル"], "，Mod 读取": [", the Mod reads", "。Mod は"], "，支持 ogg / mp3 / wav，编辑器生成": ["supporting ogg / mp3 / wav; the editor generates", "を読み込み（ogg / mp3 / wav 対応）、エディタが"], "；不设置则游戏返回 0.1 秒静音。": ["; if unset, the game returns 0.1 s of silence.", "を生成。未設定の場合はゲームが 0.1 秒の無音を返します。"], "谱面": ["Chart", "譜面"], "、缩略图背景": [", thumbnail background", "、サムネイル背景"], "、封面": [", cover", "、カバー"], "每首歌的": ["Each song's", "各楽曲の"], "记录 title / artist / audio / intro（可选）/ cover / chart / levels.ez·nm·hd；": ["records title / artist / audio / intro (optional) / cover / chart / levels.ez·nm·hd;", "は title / artist / audio / intro（任意）/ cover / chart / levels.ez·nm·hd を記録します。"], "三个难度合并在一个文件，由本地服务器 custom_tracks() 生成 t_diff_ez / nm / hd。": ["All three difficulties are merged in one file; the local server's custom_tracks() generates t_diff_ez / nm / hd.", "3 難易度は 1 ファイルにまとめられ、ローカルサーバーの custom_tracks() が t_diff_ez / nm / hd を生成します。"], "就是 EASY / NORMAL / HARD 在选歌列表里显示的难度等级。": ["are the difficulty levels shown for EASY / NORMAL / HARD in the song list.", "は選曲リストで EASY / NORMAL / HARD に表示される難易度レベルです。"], "文件夹直连与保存": ["Direct folder access & saving", "フォルダ直結と保存"], "推荐": ["Recommended", "推奨"], "：双击游戏根目录的「启动谱面编辑器.bat」，它先启动本地服务器（游戏也在用 127.0.0.1:8080），\n        再打开编辑器。状态栏显示「✅ 已连接游戏本地服务器」后，新建歌曲会立即在": [": double-click \"Launch Chart Editor.bat\" in the game root; it starts the local server (also used by the game on 127.0.0.1:8080), then opens the editor. Once the status bar shows \"Connected to game local server\", new songs immediately create folders in", "：ゲームルートの「譜面エディタ起動.bat」をダブルクリックすると、ローカルサーバー（ゲームも 127.0.0.1:8080 を使用）を起動し、エディタを開きます。ステータスバーに「✅ ゲームローカルサーバーに接続」と表示された後、新規楽曲は"], "生成文件夹，\n        顶栏「💾 保存」直接写回游戏目录，删除也会移除对应文件夹——全程不用手动选文件夹、不用搬文件。": ["create folders; the top bar's \"💾 Save\" writes straight back to the game folder, and deleting removes the matching folder — no manual folder selection or file moving needed.", "にフォルダを作成します。上部の「💾 保存」でゲームディレクトリへ直接書き戻し、削除時は該当フォルダも削除されます。フォルダの手動選択やファイル移動は不要です。"], "回退": ["Fallback", "代替手段"], "：若没启动服务器，也可点歌曲管理里的「📁 选择并扫描歌曲文件夹」选中": [": if the server is not running, click \"📁 Choose & scan songs folder\" in song management and select", "：サーバーを起動していない場合、楽曲管理の「📁 フォルダを選択してスキャン」から"], "并允许读写（Chrome / Edge 会请求授权）；再不行则顶栏「💾 保存」下载一个成品": ["and grant read/write access (Chrome / Edge will ask); if that fails, the top bar's \"💾 Save\" downloads a finished", "を選択して読取／書込を許可してください（Chrome / Edge が権限を求めます）。それも不可なら上部の「💾 保存」で完成品"], "<文件夹名>.zip": ["<folder>.zip", "<フォルダ>.zip"], "，解压后把文件夹放进 custom_songs。": [", then unzip and place the folder into custom_songs.", "をダウンロードし、解凍してフォルダを custom_songs に入れます。"], "保存后重启游戏，新曲即出现在选歌列表。": ["After saving, restart the game and the new song appears in the song list.", "保存後ゲームを再起動すると、新曲が選曲リストに表示されます。"], "📁 选择歌曲文件夹": ["📁 Choose songs folder", "📁 楽曲フォルダを選択"], "封面预览与取景 · 游戏比例 2:1（2048 × 1024）": ["Cover preview & crop · game ratio 2:1 (2048 × 1024)", "カバープレビューとトリミング · ゲーム比率 2:1（2048 × 1024）"], "选择封面后请先在这里确认最终取景。": ["After choosing a cover, confirm the final crop here.", "カバー選択後、ここで最終的なトリミングを確認してください。"], "用下方滑块，": ["with the slider below,", "下部のスライダーで"], "直接在左侧预览上拖动；右侧会同步显示最终 2:1 封面与游戏选歌卡片框（551×310，按游戏资源尺寸推导，不是截图）。确认后输出 2048×1024 的": [", drag directly on the left preview; the right side shows the final 2:1 cover and the in-game card frame (551×310, derived from asset sizes, not a screenshot). Confirming outputs a 2048×1024", "、左のプレビューを直接ドラッグして調整。右側には最終 2:1 カバーとゲーム内カード枠（551×310、リソース寸法から算出、スクリーンショットではありません）が同期表示されます。確定すると 2048×1024 の"], "取景画布 · 拖动移动": ["Crop canvas · drag to move", "トリミング画面 · ドラッグで移動"], "重置": ["Reset", "リセット"], "最终封面预览 · 2:1": ["Final cover preview · 2:1", "最終カバープレビュー · 2:1"], "这就是写入": ["This is the full image written to", "これは"], "的完整画面。": ["in full.", "に書き込まれる全体像です。"], "游戏选歌卡片框 · 551 × 310": ["In-game card frame · 551 × 310", "ゲーム内カード枠 · 551 × 310"], "按游戏资源里的卡片框比例模拟；用于确认主体不会被卡片框裁掉。": ["Simulated from the in-game frame ratio; use it to confirm the subject is not cropped.", "ゲーム内カード枠の比率を再現したものです。主体が切られないか確認するために使用します。"], "使用裁剪结果": ["Use cropped result", "トリミング結果を使用"], "保留原图 / 跳过": ["Keep original / Skip", "元画像を保持 / スキップ"], "预览音频片段 · 游戏选歌试听": ["Preview audio clip · in-game song preview", "プレビュー音声クリップ · ゲーム内試聴"], "游戏里的试听是": ["The in-game preview is a", "ゲーム内の試聴は"], "独立音频文件": ["separate audio file", "独立したオーディオファイル"], "指向它；没有这个文件游戏就静音。拖动波形上的": ["; without it the game is silent. Drag the", "を指します。このファイルがないとゲームは無音になります。波形の"], "开始 / 结束": ["start / end", "開始 / 終了"], "手柄，或直接在下面输入秒数，试听满意后点「生成预览音频」。确认后写入": ["handles, or enter seconds below; when satisfied press \"Generate preview audio\" to write", "ハンドル、または下の秒数を直接入力して調整。試聴に満足したら「プレビュー音声を生成」で"], "正在读取音频…": ["Reading audio…", "オーディオを読み込み中…"], "开始时间（秒）": ["Start time (s)", "開始時間（秒）"], "结束时间（秒）": ["End time (s)", "終了時間（秒）"], "▶ 试听这一段": ["▶ Play this clip", "▶ この部分を試聴"], "■ 停止试听": ["■ Stop preview", "■ 試聴を停止"], "生成预览音频": ["Generate preview audio", "プレビュー音声を生成"], "清除预览音频": ["Clear preview audio", "プレビュー音声を消去"], "游戏读取的独立文件：intro.wav（WAV / MP3 / OGG 均可，本编辑器生成 WAV）。": ["Separate file read by the game: intro.wav (WAV / MP3 / OGG all work; this editor generates WAV).", "ゲームが読み込む独立ファイル：intro.wav（WAV / MP3 / OGG 対応、本エディタは WAV を生成）。"], "确认删除歌曲": ["Confirm delete song", "楽曲削除の確認"], "这是二次确认：点击「确认删除」后才会真正删除，操作不可撤销。若游戏本地服务器已连接，会把游戏目录里对应的整个歌曲文件夹（song.json / chart.csv / 音频 / 封面）一并删除；未连接时请在状态栏提示下手动移除。": ["This is a confirmation: the song is only deleted after pressing \"Confirm Delete\", and it cannot be undone. If the game local server is connected, the entire matching folder in the game directory (song.json / chart.csv / audio / cover) is deleted too; if not connected, remove it manually as instructed in the status bar.", "これは確認ダイアログです。「削除を確定」を押すと実際に削除され、取り消せません。ゲームローカルサーバー接続時はゲームディレクトリの該当フォルダ全体（song.json / chart.csv / オーディオ / カバー）も削除されます。未接続の場合はステータスバーの案内に従って手動で削除してください。"], "取消": ["Cancel", "キャンセル"], "确认删除": ["Confirm Delete", "削除を確定"], "我的歌曲 · 游戏目录 / 本地": ["My songs · game folder / local", "マイ楽曲 · ゲームフォルダ / ローカル"], "⏸ 暂停": ["⏸ Pause", "⏸ 一時停止"], "1拍": ["1 beat", "1 拍"], "未选中音符。": ["No note selected.", "音符が選択されていません。"], "使用「选择」工具点击谱面上的音符，或直接新建一个。": ["Use the Select tool to click a note on the chart, or create one.", "「選択」ツールで譜面上の音符をクリックするか、新規作成してください。"], "暂无选中音符": ["No note selected", "選択中の音符なし"], "当前": ["Current", "現在"], "最后音符": ["last note", "最後の音符"], "秒 · 谱面总长": ["s · chart length", "秒 · 譜面全長"], "切换后界面文案立即生效，并保存到本机。": ["Takes effect immediately and is saved on this device.", "切替後すぐに反映され、この端末に保存されます。"], "界面语言 / Language / 言語": ["Interface language / Language / 言語", "インターフェース言語 / Language / 言語"], "游戏文件规格：封面比例、音频格式、目录规则": ["Game file specs: cover ratio, audio format, folder rules", "ゲームファイル仕様：カバー比率、オーディオ形式、フォルダ規則"], "快捷键设置 · 部位切换": ["Shortcut keys · Part switch", "ショートカット設定 · 部位切替"], "点击按键框后按任意键设置；手 / 膝 / 脚默认 Q / W / E。设置保存在本机，立即生效。": ["Click a key box and press any key; hand / knee / foot default to Q / W / E. Saved on this device and applied immediately.", "キー枠をクリックして任意のキーを押してください。手 / 膝 / 脚は既定で Q / W / E。設定はこの端末に保存され、すぐ反映されます。"], "恢复默认 Q/W/E": ["Reset to Q/W/E", "Q/W/E にリセット"], "点击后按新按键": ["Click, then press a key", "クリックしてキーを押す"], "按下要绑定的按键（Esc 取消）": ["Press a key to bind (Esc to cancel)", "割り当てるキーを押す（Esc でキャンセル）"], "请用单个字母或数字键": ["Use a single letter or digit key", "英数字 1 文字を押してください"], "该键已被其他功能占用，请换一个键": ["That key is used by another action; choose another", "そのキーは別の機能に割り当て済みです。別のキーを選んでください"], "请用单独的按键，不要带 Ctrl / Alt": ["Use a single key without Ctrl / Alt", "Ctrl / Alt を押さずに単独のキーを押してください"], "已绑定：": ["Bound: ", "割り当てました: "], "已恢复默认 Q / W / E": ["Restored defaults Q / W / E", "デフォルト Q / W / E に戻しました"], "手 HAND · 速度 100~127": ["HAND · velocity 100~127", "手 HAND · 速度 100~127"], "膝 KNEE · 速度 50~99": ["KNEE · velocity 50~99", "膝 KNEE · 速度 50~99"], "脚 FOOT · 速度 1~49": ["FOOT · velocity 1~49", "足 FOOT · 速度 1~49"]};
+const I18N = {"谱面编辑器": ["Chart Editor", "譜面エディター"], "v0.8.0 · 独立歌曲MOD / 快捷键": ["v0.8.0 · Standalone SongMod / Shortcuts", "v0.8.0 · 独立SongsMod / ショートカット"], "曲名": ["Title", "曲名"], "作者": ["Artist", "アーティスト"], "— 选择歌曲 —": ["— Select a song —", "— 曲を選択 —"], "请先在下拉里选择一首歌曲": ["Select a song from the dropdown first", "まずドロップダウンから曲を選択してください"], "载入歌曲": ["Load song", "曲を読み込む"], "导入 CSV": ["Import CSV", "CSV をインポート"], "💾 保存": ["💾 Save", "💾 保存"], "＋ 新建歌曲": ["＋ New song", "＋ 新規楽曲"], "编辑歌曲信息": ["Edit song info", "楽曲情報を編集"], "删除歌曲": ["Delete song", "楽曲を削除"], "⚙ 设置": ["⚙ Settings", "⚙ 設定"], "工具": ["Tools", "ツール"], "选择 / 移动": ["Select / Move", "選択 / 移動"], "V · 点音符后在实机画面拖动改 X/Y": ["V · Click a note, then drag on the stage to change X/Y", "V · 音符をクリック後、ステージでドラッグして X/Y を変更"], "常规": ["Normal", "通常"], "滑动": ["Sweep", "スワイプ"], "长按": ["Hold", "ロング"], "拖拽链": ["Drag chain", "ドラッグチェーン"], "部位 PART": ["PART", "部位 PART"], "手 HAND": ["HAND", "手 HAND"], "膝 KNEE": ["KNEE", "膝 KNEE"], "脚 FOOT": ["FOOT", "足 FOOT"], "音高位置 Y（八度行 R1~R7）": ["Pitch row Y (octave R1~R7)", "音高行 Y（オクターブ R1~R7）"], "X = 列 0~6": ["X = column 0~6", "X = 列 0~6"], "（横向 7 列 C D E F G A B），": ["(7 columns C D E F G A B),", "（横 7 列 C D E F G A B）、"], "Y = 行 0~6": ["Y = row 0~6", "Y = 行 0~6"], "（纵向 7 行，下低 R1 → 上高 R7；按钮显示 R1~R7，即 Y=0~6）。这里选择新音符所在的 Y 行；音符的真实落点直接看中间的实机画面（点「▦ 格子」可显示 7×7 格与坐标轴），或在实机画面 / 时间轴上点击放置。也可用": ["(7 rows, low R1 at bottom → high R7 at top; buttons show R1~R7, i.e. Y=0~6). Pick the Y row for new notes; the real landing spot is shown on the stage in the center (press \"▦ Grid\" to show the 7×7 cells and axes), or click on the stage / timeline to place. You can also use", "（縦 7 行、下が低い R1 → 上が高い R7。ボタンは R1~R7、つまり Y=0~6）。新規音符の Y 行を選択します。実際の着地点は中央のステージで確認してください（「▦ グリッド」で 7×7 マスと座標軸を表示）。ステージ／タイムラインをクリックして配置もできます。以下でも切り替え可能："], "切换。": ["to switch.", "で切り替え。"], "吸附 SNAP": ["SNAP", "スナップ SNAP"], "1 拍 = 480 tick。游戏常规音符时长 ≤99 tick，滑动 100~199 tick，长按 ≥200 tick 且必须是整拍。": ["1 beat = 480 ticks. Normal note duration ≤99 ticks, sweep 100~199 ticks, hold ≥200 ticks and must be whole beats.", "1 拍 = 480 ティック。通常音符の長さ ≤99、スワイプ 100~199、ロング ≥200 で整数拍である必要があります。"], "音频试听": ["Audio preview", "オーディオ試聴"], "🎵 选择音频 (ogg / mp3 / wav)": ["🎵 Choose audio (ogg / mp3 / wav)", "🎵 オーディオを選択 (ogg / mp3 / wav)"], "尚未载入音频（不影响编辑与导出）": ["No audio loaded (does not affect editing or export)", "オーディオ未読込（編集・書き出しに影響しません）"], "▶ 播放": ["▶ Play", "▶ 再生"], "⏮ 开头": ["⏮ Start", "⏮ 先頭"], "循环": ["Loop", "ループ"], "命中音效": ["Hit sound", "ヒット音"], "时间轴缩放": ["Timeline zoom", "タイムライン拡大縮小"], "窄": ["Narrow", "狭"], "宽": ["Wide", "広"], "? 玩法 / 操作说明": ["? How to play / Controls", "? 遊び方 / 操作説明"], "↑ 定位音符": ["↑ Locate note", "↑ 音符を検索"], "◀ 1 拍": ["◀ 1 beat", "◀ 1 拍"], "1 拍 ▶": ["1 beat ▶", "1 拍 ▶"], "预显": ["Lead-in", "予告"], "2 拍": ["2 beats", "2 拍"], "4 拍": ["4 beats", "4 拍"], "6 拍": ["6 beats", "6 拍"], "8 拍": ["8 beats", "8 拍"], "▦ 格子": ["▦ Grid", "▦ グリッド"], "游戏人物": ["Game avatar", "ゲーム人物"], "仅视野": ["Visible only", "表示範囲のみ"], "中间为实机画面：音符按游戏内落点；「游戏人物」为游戏内模型与默认站位，「仅视野」只显示时间轴视野内可见的音符": ["Center is the in-game view: notes land at their real positions; \"Game avatar\" shows the in-game model at its default pose, \"Visible only\" shows only notes inside the timeline view.", "中央はゲーム内の画面です。音符は実際の着地点に表示されます。「ゲーム人物」はゲーム内モデルとデフォルト姿勢、「表示範囲のみ」はタイムライン表示内の音符だけを表示します。"], "就绪": ["Ready", "準備完了"], "时间轴": ["Timeline", "タイムライン"], "〰 波形": ["〰 Waveform", "〰 波形"], "纵轴=时间 · 横轴=X 列 · 滚轮按吸附滚动 · Ctrl+滚轮缩放": ["Vertical = time · Horizontal = X column · Scroll by snap · Ctrl+scroll to zoom", "縦軸 = 時間 · 横軸 = X 列 · スクロールでスナップ移動 · Ctrl+スクロールで拡大縮小"], "音频偏移": ["Audio offset", "オーディオオフセット"], "归零": ["Reset", "リセット"], "关闭": ["Close", "閉じる"], "游戏玩法与谱面格式": ["How to play & chart format", "遊び方と譜面形式"], "颜色 = 部位 = 速度区间": ["Color = part = velocity range", "色 = 部位 = 速度範囲"], "■ 蓝 HAND": ["■ Blue HAND", "■ 青 HAND"], "velocity 100~127 · 手拍": ["velocity 100~127 · hand tap", "velocity 100~127 · 手"], "■ 绿 KNEE": ["■ Green KNEE", "■ 緑 KNEE"], "velocity 50~99 · 膝抬": ["velocity 50~99 · knee raise", "velocity 50~99 · 膝"], "■ 粉 FOOT": ["■ Pink FOOT", "■ ピンク FOOT"], "velocity 1~49 · 脚踩": ["velocity 1~49 · foot stomp", "velocity 1~49 · 足"], "音符类型 = offVel 与时长": ["Note type = offVel and duration", "音符タイプ = offVel と長さ"], "offVel=64 且时长 ≤99 tick → 常规": ["offVel=64 & duration ≤99 ticks → Normal", "offVel=64 かつ長さ ≤99 → 通常"], "时长 100~199 tick → 滑动 Sweep": ["duration 100~199 ticks → Sweep", "長さ 100~199 → スワイプ"], "时长 ≥200 tick 且为整拍 → 长按 Hold": ["duration ≥200 ticks & whole beats → Hold", "長さ ≥200 かつ整数拍 → ロング"], "offVel=10+d 起点 / d 轨迹点 / 20+d 终点 → 拖拽链（d=0~9）": ["offVel=10+d start / d path / 20+d end → Drag chain (d=0~9)", "offVel=10+d 始点 / d 経路 / 20+d 終点 → ドラッグチェーン (d=0~9)"], "位置 = 音高 = 游戏内 X / Y": ["Position = pitch = in-game X / Y", "位置 = 音高 = ゲーム内 X / Y"], "（左→右 C D E F G A B），": ["(left→right C D E F G A B),", "（左→右 C D E F G A B）、"], "（下→上 R1~R7 八度）。": ["(bottom→top R1~R7 octaves).", "（下→上 R1~R7 オクターブ）。"], "格子编号 idx = Y×7 + X（0~48），就是游戏里音符固定的落点；时间只决定它何时该被击中。": ["Cell index idx = Y×7 + X (0~48) is the note's fixed landing spot in-game; time only decides when it is hit.", "マス番号 idx = Y×7 + X（0~48）はゲーム内での音符の固定着地点です。時間はhitされるタイミングだけを決めます。"], "MIDI 音高 = 36 + 12×Y + [0,2,4,5,7,9,11][X]。": ["MIDI pitch = 36 + 12×Y + [0,2,4,5,7,9,11][X].", "MIDI 音高 = 36 + 12×Y + [0,2,4,5,7,9,11][X]。"], "时间单位 tick：1 拍 = 480 tick，BPM 由 Tempo 微秒/拍换算。": ["Time unit tick: 1 beat = 480 ticks, BPM is derived from Tempo microseconds/beat.", "時間単位 tick：1 拍 = 480 ティック、BPM は Tempo（マイクロ秒/拍）から換算。"], "编辑器操作 / 快捷键": ["Editor controls / shortcuts", "エディタ操作 / ショートカット"], "选择 ·": ["Select ·", "選択 ·"], "常规 ·": ["Normal ·", "通常 ·"], "滑动 ·": ["Sweep ·", "スワイプ ·"], "长按 ·": ["Hold ·", "ロング ·"], "拖拽": ["Drag", "ドラッグ"], "手/膝/脚 ·": ["hand/knee/foot ·", "手/膝/足 ·"], "切换八度行": ["switch octave row", "オクターブ行を切替"], "空格": ["Space", "スペース"], "播放/暂停 ·": ["Play/Pause ·", "再生/一時停止 ·"], "定位首个音符 ·": ["Locate first note ·", "最初の音符へ ·"], "显示/隐藏网格 ·": ["Show/hide grid ·", "グリッド表示/非表示 ·"], "删除选中": ["Delete selected", "選択を削除"], "选中音符改 X 列 ·": ["Change X column of selected ·", "選択音符の X 列を変更 ·"], "改时间（按吸附步长）": ["Change time (by snap step)", "時間を変更（スナップ単位）"], "撤销 / 重做 ·": ["Undo / Redo ·", "元に戻す / やり直し ·"], "右键": ["Right click", "右クリック"], "取消拖拽": ["Cancel drag", "ドラッグを取消"], "舞台": ["Stage", "ステージ"], "：选择工具拖动音符改 X/Y；其他工具直接点画面按当前拍放置；双击音符在时间轴定位。": [": with the Select tool, drag a note to change X/Y; with other tools, click the stage to place at the current beat; double-click a note to locate it on the timeline.", "：選択ツールで音符をドラッグして X/Y を変更。他のツールは画面をクリックして現在の拍に配置。音符をダブルクリックでタイムライン上に位置指定。"], "：选择工具点空白处 = 把该拍跳到 HIT 判定线（按吸附对齐），按住上下拖可连续擦洗；滚轮按当前吸附步长滚动；长按音符底部把手上下拖动改拍数；双击音符删除。": [": with Select, clicking empty space jumps that beat to the HIT line (snap aligned); drag up/down to scrub continuously; scroll moves by the current snap step; drag the handle at the bottom of a hold to change its beats; double-click a note to delete it.", "：選択ツールで空白をクリックするとその拍が HIT 判定線へ移動（スナップ適用）。上下ドラッグで連続サーチ、ホイールでスナップ単位に移動、ロング音符下部のハンドルを上下して拍数変更、音符をダブルクリックで削除。"], "人物按钮": ["Avatar button", "人物ボタン"], "（播放条「人物」）：开关画面中的人物模型，用来对照游戏内模型站位与 7×7 音符区域的关系。": ["(the \"Avatar\" button on the transport): toggles the character model to compare its in-game pose with the 7×7 note area.", "（再生バー「人物」）：画面内の人物モデルの表示を切替え、ゲーム内の姿勢と 7×7 音符エリアの関係を確認できます。"], "舞台显示开关": ["Stage display toggles", "ステージ表示トグル"], "播放条「仅视野」：开启后，中间舞台": ["The \"Visible only\" toggle: when on, the center stage", "再生バー「表示範囲のみ」：オンにすると中央ステージは"], "只显示当前时间轴画布上可见的音符": ["shows only notes currently visible on the timeline canvas", "タイムライン表示内の音符のみを表示します"], "（可见拍段 bot~top 内的音符，一个不多一个不少），视野外、其他难度、预显窗口里的音符一律不显示；滚动/缩放时间轴时同步变化，不再受「预显」拍数限制。": ["(exactly the notes in the visible beat range bot~top, no more no less); notes outside the view, in other difficulties, or in the lead-in window are hidden; it follows scroll/zoom and is no longer limited by the Lead-in setting.", "（表示拍範囲 bot~top の音符のみ、それ以上でもそれ以下でもありません）。表示外、他難易度、予告ウィンドウの音符は非表示。スクロール／ズームに同期し、「予告」拍数の制限を受けません。"], "滑动、拖拽、长按这些在时间上有延长的音符，其延长区域会以半透明显示": ["Notes with duration (sweep, drag, hold) show their extended region semi-transparently", "スワイプ・ドラッグ・ロングなど時間的に延長のある音符は、延長領域が半透明で表示されます"], "（长按为格内半透明持续带、拖拽链为节点间的半透明轨迹带），只有两端节点都在视野内才画。关闭时恢复按「预显」拍数只显示快到拍的音符。「游戏人物」开关游戏内默认服装模型，「▦ 格子」开关 7×7 位置格与坐标轴（快捷键 G）。": ["(hold = translucent band inside the cell, drag = translucent path between nodes); drawn only when both ends are visible. When off, the stage falls back to the Lead-in setting. \"Game avatar\" toggles the in-game default outfit model; \"▦ Grid\" toggles the 7×7 cells and axes (shortcut G).", "（ロングはマス内の半透明バンド、ドラッグはノード間の半透明軌道）。両端が表示内の場合のみ描画されます。オフ時は「予告」拍数に戻ります。「ゲーム人物」はゲーム内デフォルト衣装モデルの切替、「▦ グリッド」は 7×7 マスと座標軸の切替（ショートカット G）。"], "游戏内人物模型 / 默认站位": ["In-game character model / default pose", "ゲーム内キャラクターモデル / デフォルト姿勢"], "播放条「游戏人物」显示的是从游戏资源里直接提取的默认服装模型（resources.assets 里的 Mesh 与贴图），按 level6 的": ["The \"Game avatar\" button shows the default outfit model extracted directly from game resources (Mesh and textures in resources.assets), projected with level6's", "再生バー「ゲーム人物」はゲームリソースから直接抽出したデフォルト衣装モデル（resources.assets の Mesh とテクスチャ）を、level6 の"], "（pos 0, 0.565, 2；fov 60；1920×1080 全屏）与": ["(pos 0, 0.565, 2; fov 60; 1920×1080 full screen) and", "（pos 0, 0.565, 2；fov 60；1920×1080 全画面）と"], "（localPosition 0,-0.3,0；localScale 0.85）投影得到的默认位置：屏幕 x=652~1268、y=266~981。用来对照人物站位与 7×7 音符区域（x=582~1338、y=216~972）的关系，按钮可随时开关。": ["(localPosition 0,-0.3,0; localScale 0.85), giving the default position: screen x=652~1268, y=266~981. Use it to compare the pose with the 7×7 note area (x=582~1338, y=216~972). Toggle anytime.", "（localPosition 0,-0.3,0；localScale 0.85）で投影したデフォルト位置：画面 x=652~1268、y=266~981。人物の姿勢と 7×7 音符エリア（x=582~1338、y=216~972）の関係を確認できます。ボタンでいつでも切替可能。"], "位置 / 坐标说明": ["Position / coordinate reference", "位置 / 座標の説明"], "游戏代码落点（1920×1080 画面，原点左上）：": ["In-game landing spot (1920×1080 screen, origin top-left):", "ゲームコード上の着地点（1920×1080 画面、原点は左上）："], "，其中 X = 列 0~6（左→右 C D E F G A B），Y = 行 0~6（下→上 R1 最低 → R7 最高）。格子编号 idx = Y×7 + X。默认隐藏 7×7 网格与坐标轴，播放条「▦ 格子」（快捷键 G）可随时打开对照。": [", where X = column 0~6 (left→right C D E F G A B), Y = row 0~6 (bottom→top R1 lowest → R7 highest). Cell index idx = Y×7 + X. The 7×7 grid and axes are hidden by default; press \"▦ Grid\" on the transport (shortcut G) to show them.", "。X = 列 0~6（左→右 C D E F G A B）、Y = 行 0~6（下→上 R1 最低 → R7 最高）。マス番号 idx = Y×7 + X。7×7 グリッドと座標軸はデフォルト非表示で、再生バーの「▦ グリッド」（ショートカット G）で表示できます。"], "新建歌曲 / 删除歌曲": ["New song / Delete song", "新規楽曲 / 削除"], "歌曲管理里点「📁 选择并扫描歌曲文件夹」选中": ["In song management, click \"📁 Choose & scan songs folder\" and select", "楽曲管理で「📁 フォルダを選択してスキャン」をクリックし、"], "，会直接扫描里面已有的歌曲（song.json / chart.csv / 音频 / 封面）；「＋ 新建歌曲」只需填": ["to scan existing songs (song.json / chart.csv / audio / cover); \"＋ New song\" only needs", "を選択すると既存の曲（song.json / chart.csv / オーディオ / カバー）をスキャンします。「＋ 新規楽曲」は以下のみ入力："], "艺术家名": ["Artist name", "アーティスト名"], "音频": ["Audio", "オーディオ"], "封面": ["Cover", "カバー"], "要编辑的难度": ["Difficulty to edit", "編集する難易度"], "和三个": ["and three", "と 3 つの"], "难度等级": ["difficulty levels", "難易度レベル"], "（写进 song.json 的 levels）；": ["(written to song.json levels);", "（song.json の levels に記録）；"], "文件夹名由曲名自动生成": ["Folder name is generated from the title", "フォルダ名は曲名から自動生成"], "（重名自动加 _2、_3…），创建后直接写进该文件夹。顶栏「编辑歌曲信息」可随时改这些信息。": ["(duplicates get _2, _3...), files are written straight into that folder. Use \"Edit song info\" in the top bar to change these anytime.", "（重複は _2、_3... が付きます）。作成後はそのフォルダへ直接書き込まれます。これらの情報は上部の「楽曲情報を編集」でいつでも変更できます。"], "选择封面后会打开": ["Choosing a cover opens the", "カバーを選択すると"], "封面预览与取景": ["cover preview & crop", "カバープレビューとトリミング"], "窗口：滑块": ["window: the slider", "ウィンドウ：スライダーで"], "等比缩放": ["scales proportionally", "等比縮尺"], "、在左侧预览上拖动调": [", drag on the left preview to adjust", "、左のプレビューをドラッグして"], "位置": ["position", "位置"], "，右侧同步显示最终 2:1 封面和游戏选歌卡片框（551×310，按资源尺寸推导，不是截图）；确认后输出 2048×1024 的 cover.jpg，也可随时点「✂ 重新预览 / 调整封面」重新取景。": [", the right side shows the final 2:1 cover and the in-game card frame (551×310, derived from asset sizes, not a screenshot); confirming outputs a 2048×1024 cover.jpg. Press \"✂ Re-preview / adjust cover\" anytime to re-crop.", "、右側には最終的な 2:1 カバーとゲーム内カード枠（551×310、リソース寸法から算出、スクリーンショットではありません）が同期表示されます。確定すると 2048×1024 の cover.jpg を出力。「✂ カバーを再プレビュー／調整」でいつでも再トリミングできます。"], "选择音频后会自动打开": ["Choosing audio automatically opens the", "オーディオを選択すると自動で"], "预览音频片段": ["preview clip editor", "プレビュー音声クリップ"], "窗口：游戏里的试听是独立文件（": ["window: the in-game preview is a separate file (", "ウィンドウ：ゲーム内の試聴は独立ファイル（"], "的": ["'s", "の"], "），不是主音频自动截取。拖动波形开始/结束手柄或输入秒数，点「试听这一段」确认，再点「生成预览音频」写入": ["), not an automatic cut of the main audio. Drag the start/end handles or enter seconds, press \"Play this clip\" to confirm, then \"Generate preview audio\" to write", "）で、メイン音声からの自動切り出しではありません。波形の開始／終了ハンドルをドラッグするか秒数を入力し、「この部分を試聴」で確認後、「プレビュー音声を生成」で"], "；不生成则游戏里静音。": ["; if not generated, the game is silent.", "に書き込みます。生成しない場合、ゲーム内は無音です。"], "保存按钮": ["Save button", "保存ボタン"], "在顶栏（💾 保存）：只要运行游戏根目录的「启动谱面编辑器.bat」（它会先启动本地服务器），新建歌曲会": ["in the top bar (💾 Save): run \"Launch Chart Editor.bat\" in the game root (it starts the local server first), and new songs will", "上部（💾 保存）：ゲームルートの「譜面エディタ起動.bat」を実行（ローカルサーバーを先に起動）すると、新規楽曲は"], "立即在": ["immediately", "すぐに"], "里生成文件夹并写入文件": ["create a folder inside and write files", "内にフォルダを作成してファイルを書き込みます"], "，之后每次点保存都": ["; every later Save will", "。以降の保存はすべて"], "直接写进游戏目录": ["write straight into the game folder", "ゲームディレクトリへ直接書き込まれます"], "，重启游戏即可读取——不用再手动选文件夹授权。服务器没启动时会回退为下载成品 zip，仍需手动放进": ["— restart the game to read it, no manual folder authorization needed. If the server is not running, it falls back to downloading a finished zip, which you still need to place into", "。ゲームを再起動すれば読み込まれます。フォルダの手動認証は不要です。サーバーが起動していない場合は完成 zip のダウンロードに切り替わり、手動で"], "保存写入": ["Saving writes", "保存では"], "（若生成）、": ["(if generated),", "（生成時）、"], "。详情与封面比例见「⚙ 设置」。": [". See \"⚙ Settings\" for details and cover ratio.", "を書き込みます。詳細とカバー比率は「⚙ 設定」を参照。"], "「删除歌曲」或列表里的「删除」都会先弹": ["\"Delete song\" or \"Delete\" in the list first shows a", "「楽曲を削除」またはリストの「削除」は最初に"], "二次确认": ["confirmation dialog", "確認ダイアログ"], "；确认后移除项目、谱面，并（若已连接）删除游戏目录里对应文件夹。": ["; confirming removes the project and chart, and (if connected) deletes the matching folder in the game directory.", "を表示します。確認するとプロジェクトと譜面を削除し、（接続済みなら）ゲームディレクトリの該当フォルダも削除します。"], "放进游戏": ["Put into the game", "ゲームに入れる"], "双击游戏根目录的": ["Double-click", "ゲームルートの"], "启动谱面编辑器.bat": ["Launch Chart Editor.bat", "譜面エディタ起動.bat"], "：它先启动本地服务器（游戏也在用），再打开编辑器，状态栏显示「已连接游戏本地服务器」。": ["in the game root: it starts the local server (also used by the game), then opens the editor; the status bar shows \"Connected to game local server\".", "をダブルクリック：ローカルサーバー（ゲームも使用）を起動し、エディタを開きます。ステータスバーに「ゲームローカルサーバーに接続」と表示されます。"], "「＋ 新建歌曲」填好信息 → 创建的瞬间就在": ["Fill in \"＋ New song\" → the moment you create it, a folder is made in", "「＋ 新規楽曲」に情報を入力 → 作成した瞬間に"], "custom_songs/<文件夹>/": ["custom_songs/<folder>/", "custom_songs/<フォルダ>/"], "生成文件夹并写入文件；已有的歌曲会自动扫描出来。": ["and files are written; existing songs are scanned automatically.", "にフォルダを作成してファイルを書き込みます。既存の曲は自動スキャンされます。"], "编辑谱面，随时点顶栏": ["Edit the chart, and press the top bar's", "譜面を編集し、上部の"], "，直接写入": ["anytime to write directly into", "をいつでも押すと"], "下的 chart.csv / song.json / audio.* / intro.wav（若生成）/ cover.*。": ["chart.csv / song.json / audio.* / intro.wav (if generated) / cover.*.", "に chart.csv / song.json / audio.* / intro.wav（生成時）/ cover.* を直接書き込みます。"], "封面按": ["Make the cover", "カバーは"], "（推荐 2048×1024 jpg）制作并预览取景；试听音频按需生成，见「⚙ 设置」；然后重启游戏。": ["(2048×1024 jpg recommended) and preview the crop; generate preview audio as needed (see \"⚙ Settings\"); then restart the game.", "（2048×1024 jpg 推奨）で作成し、トリミングを確認。試聴音声は必要に応じて生成（「⚙ 設定」参照）。その後ゲームを再起動します。"], "新曲会排在选歌列表末尾，资源编号自动为": ["New songs appear at the end of the song list with asset numbers", "新曲は選曲リストの末尾に追加され、リソース番号は自動で"], "…（按文件夹名排序）。若状态栏提示「本地服务器未启动」，请先运行「启动谱面编辑器.bat」。": ["... (sorted by folder name). If the status bar says \"Local server not running\", run \"Launch Chart Editor.bat\" first.", "...（フォルダ名順）。ステータスバーに「ローカルサーバー未起動」と表示されたら、先に「譜面エディタ起動.bat」を実行してください。"], "新建歌曲 / 歌曲管理": ["New song / Song management", "新規楽曲 / 楽曲管理"], "歌曲文件夹（_custom_songs）": ["Songs folder (_custom_songs)", "楽曲フォルダ (_custom_songs)"], "📁 选择并扫描歌曲文件夹": ["📁 Choose & scan songs folder", "📁 フォルダを選択してスキャン"], "重新扫描": ["Rescan", "再スキャン"], "本地服务器未启动：点此可手动选中 custom_songs 文件夹授权写入；或运行游戏根目录的「启动谱面编辑器.bat」自动连接。": ["Local server not running: click here to manually select the custom_songs folder and grant write access; or run \"Launch Chart Editor.bat\" in the game root to connect automatically.", "ローカルサーバー未起動：ここをクリックして custom_songs フォルダを手動選択し、書込権限を付与できます。またはゲームルートの「譜面エディタ起動.bat」を実行すると自動接続します。"], "歌曲名（写入 song.json 的 title）": ["Song title (title in song.json)", "曲名（song.json の title）"], "艺术家名（artist）": ["Artist name (artist)", "アーティスト名（artist）"], "BPM（谱面速度）": ["BPM (chart speed)", "BPM（譜面速度）"], "音频文件（ogg / mp3 / wav）": ["Audio file (ogg / mp3 / wav)", "オーディオファイル (ogg / mp3 / wav)"], "选择后会自动打开预览片段编辑；导出时按所选文件名下载": ["Selecting opens the preview clip editor; export downloads under the chosen file name", "選択するとプレビュークリップ編集が開きます。書き出し時は選択したファイル名でダウンロード"], "游戏试听预览音频（可选，独立文件）": ["In-game preview audio (optional, separate file)", "ゲーム内試聴音声（任意、独立ファイル）"], "✂ 选择 / 生成预览片段": ["✂ Choose / generate preview clip", "✂ プレビュークリップを選択／生成"], "未生成时游戏里是静音；生成后写入 intro.wav": ["If not generated, the game is silent; when generated it writes intro.wav", "未生成の場合はゲーム内で無音。生成すると intro.wav に書き込みます"], "封面图片（jpg / png，规格见「⚙ 设置」）": ["Cover image (jpg / png, see \"⚙ Settings\")", "カバー画像 (jpg / png、仕様は「⚙ 設定」参照)"], "选择后会打开封面预览与取景；文件名自动写进 song.json": ["Selecting opens the cover preview & crop; the file name is written to song.json automatically", "選択するとカバープレビューとトリミングが開きます。ファイル名は自動で song.json に記録"], "✂ 重新预览 / 调整封面": ["✂ Re-preview / adjust cover", "✂ カバーを再プレビュー／調整"], "新建歌曲：连接本地服务器时（运行「启动谱面编辑器.bat」），会立即在 custom_songs 里建好子文件夹并写入 song.json / chart.csv / 音频 / 封面。": ["New song: when connected to the local server (run \"Launch Chart Editor.bat\"), a subfolder is created in custom_songs immediately and song.json / chart.csv / audio / cover are written.", "新規楽曲：ローカルサーバー接続時（「譜面エディタ起動.bat」を実行）は custom_songs 内にサブフォルダを即作成し、song.json / chart.csv / オーディオ / カバーを書き込みます。"], "文件夹名按歌曲名自动生成": ["Folder name is generated from the song title", "フォルダ名は曲名から自動生成"], "要编辑的难度（新建后自动切到这个难度）": ["Difficulty to edit (auto-selected after creating)", "編集する難易度（作成後に自動切替）"], "难度等级（写进 song.json 的 levels，游戏选歌列表显示的 t_diff_ez / nm / hd）": ["Difficulty levels (written to song.json levels; shown as t_diff_ez / nm / hd in the song list)", "難易度レベル（song.json の levels に記録、選曲リストでは t_diff_ez / nm / hd として表示）"], "创建歌曲": ["Create song", "楽曲を作成"], "保存谱面用顶栏的「💾 保存」；封面比例等规格见「⚙ 设置」。": ["Save the chart with the top bar's \"💾 Save\"; see \"⚙ Settings\" for cover ratio and other specs.", "譜面の保存は上部の「💾 保存」を使用。カバー比率などの仕様は「⚙ 設定」を参照。"], "已有歌曲": ["Existing songs", "既存の楽曲"], "设置 · 游戏文件规格": ["Settings · Game file specs", "設定 · ゲームファイル仕様"], "歌曲封面比例（按游戏资源实测）": ["Cover ratio (measured from game assets)", "カバー比率（ゲームリソース実測）"], "游戏内封面资源": ["In-game cover assets", "ゲーム内カバーリソース"], "Tracks/jpg/<曲目号>": ["Tracks/jpg/<track no.>", "Tracks/jpg/<曲番号>"], "是": ["is", "は"], "（例如 031 号封面），": ["(e.g. track 031 cover),", "（例：031 番のカバー）、"], "Tracks/png/<曲目号>": ["Tracks/png/<track no.>", "Tracks/png/<曲番号>"], "；两者都是": ["; both are", "。どちらも"], "2:1 横图": ["2:1 landscape", "2:1 横画像"], "选歌列表的封面框 UI 素材": ["Song list cover frame UI assets", "選曲リストのカバー枠 UI 素材"], "与": ["and", "と"], "为": ["are", "は"], "，遮罩": [", mask", "、マスク"], "为 492 × 283（≈1.74:1）。": ["is 492 × 283 (≈1.74:1).", "は 492 × 283（≈1.74:1）。"], "自制谱封面请按 2:1 制作，推荐 2048×1024 或 1024×512 的 .jpg": ["Make custom covers at 2:1, recommended 2048×1024 or 1024×512 .jpg", "自作譜面のカバーは 2:1 で作成してください。2048×1024 または 1024×512 の .jpg を推奨"], "），\n        主体放中间并留出裁切余量：显示框比 2:1 更方，边缘会被裁掉一小圈。也可给 .png，文件名写进 song.json 的 cover 字段。": ["), keep the subject centered with crop margin: the display frame is squarer than 2:1, so edges get trimmed slightly. .png also works; the file name goes into song.json's cover field.", "）、主体は中央に配置しトリミング余量を確保してください。表示枠は 2:1 より四角に近く、端がわずかに切れます。.png も使用可能で、ファイル名は song.json の cover フィールドに記録されます。"], "数据来源：": ["Data source:", "データ出典："], "的 Texture2D（Tracks/jpg/*、Tracks/png/*、track-thumbnail-*）\n        与": ["'s Texture2D (Tracks/jpg/*, Tracks/png/*, track-thumbnail-*) and", "の Texture2D（Tracks/jpg/*、Tracks/png/*、track-thumbnail-*）と"], "的 ResourceManager 容器键。": ["'s ResourceManager container keys.", "の ResourceManager コンテナキー。"], "文件与目录规则（Global 静态字段 / 本地服务器）": ["File & folder rules (Global static fields / local server)", "ファイルとフォルダの規則（Global 静的フィールド / ローカルサーバー）"], "歌曲目录：": ["Songs folder:", "楽曲フォルダ："], "_custom_songs/<文件夹名>/": ["_custom_songs/<folder>/", "_custom_songs/<フォルダ>/"], "，文件夹名由编辑器按曲名自动生成（重名加序号），按文件夹名排序分配资源号": [", folder name is generated from the title by the editor (duplicates get a number), asset numbers are assigned by folder name order", "、フォルダ名は曲名からエディタが自動生成（重複時は番号付与）。リソース番号はフォルダ名順に割り当てられ"], "，排在选歌列表末尾。": [", placed at the end of the song list.", "、選曲リストの末尾に配置されます。"], "（也支持 mp3 / wav）；": ["(mp3 / wav also supported);", "（mp3 / wav も対応）；"], "试听预览是独立文件": ["The preview audio is a separate file", "試聴音声は独立ファイル"], "，Mod 读取": [", the Mod reads", "。Mod は"], "，支持 ogg / mp3 / wav，编辑器生成": ["supporting ogg / mp3 / wav; the editor generates", "を読み込み（ogg / mp3 / wav 対応）、エディタが"], "；不设置则游戏返回 0.1 秒静音。": ["; if unset, the game returns 0.1 s of silence.", "を生成。未設定の場合はゲームが 0.1 秒の無音を返します。"], "谱面": ["Chart", "譜面"], "、缩略图背景": [", thumbnail background", "、サムネイル背景"], "、封面": [", cover", "、カバー"], "每首歌的": ["Each song's", "各楽曲の"], "记录 title / artist / audio / intro（可选）/ cover / chart / levels.ez·nm·hd；": ["records title / artist / audio / intro (optional) / cover / chart / levels.ez·nm·hd;", "は title / artist / audio / intro（任意）/ cover / chart / levels.ez·nm·hd を記録します。"], "三个难度合并在一个文件，由本地服务器 custom_tracks() 生成 t_diff_ez / nm / hd。": ["All three difficulties are merged in one file; the local server's custom_tracks() generates t_diff_ez / nm / hd.", "3 難易度は 1 ファイルにまとめられ、ローカルサーバーの custom_tracks() が t_diff_ez / nm / hd を生成します。"], "就是 EASY / NORMAL / HARD 在选歌列表里显示的难度等级。": ["are the difficulty levels shown for EASY / NORMAL / HARD in the song list.", "は選曲リストで EASY / NORMAL / HARD に表示される難易度レベルです。"], "文件夹直连与保存": ["Direct folder access & saving", "フォルダ直結と保存"], "推荐": ["Recommended", "推奨"], "：双击游戏根目录的「启动谱面编辑器.bat」，它先启动本地服务器（游戏也在用 127.0.0.1:8080），\n        再打开编辑器。状态栏显示「✅ 已连接游戏本地服务器」后，新建歌曲会立即在": [": double-click \"Launch Chart Editor.bat\" in the game root; it starts the local server (also used by the game on 127.0.0.1:8080), then opens the editor. Once the status bar shows \"Connected to game local server\", new songs immediately create folders in", "：ゲームルートの「譜面エディタ起動.bat」をダブルクリックすると、ローカルサーバー（ゲームも 127.0.0.1:8080 を使用）を起動し、エディタを開きます。ステータスバーに「✅ ゲームローカルサーバーに接続」と表示された後、新規楽曲は"], "生成文件夹，\n        顶栏「💾 保存」直接写回游戏目录，删除也会移除对应文件夹——全程不用手动选文件夹、不用搬文件。": ["create folders; the top bar's \"💾 Save\" writes straight back to the game folder, and deleting removes the matching folder — no manual folder selection or file moving needed.", "にフォルダを作成します。上部の「💾 保存」でゲームディレクトリへ直接書き戻し、削除時は該当フォルダも削除されます。フォルダの手動選択やファイル移動は不要です。"], "回退": ["Fallback", "代替手段"], "：若没启动服务器，也可点歌曲管理里的「📁 选择并扫描歌曲文件夹」选中": [": if the server is not running, click \"📁 Choose & scan songs folder\" in song management and select", "：サーバーを起動していない場合、楽曲管理の「📁 フォルダを選択してスキャン」から"], "并允许读写（Chrome / Edge 会请求授权）；再不行则顶栏「💾 保存」下载一个成品": ["and grant read/write access (Chrome / Edge will ask); if that fails, the top bar's \"💾 Save\" downloads a finished", "を選択して読取／書込を許可してください（Chrome / Edge が権限を求めます）。それも不可なら上部の「💾 保存」で完成品"], "<文件夹名>.zip": ["<folder>.zip", "<フォルダ>.zip"], "，解压后把文件夹放进 custom_songs。": [", then unzip and place the folder into custom_songs.", "をダウンロードし、解凍してフォルダを custom_songs に入れます。"], "保存后重启游戏，新曲即出现在选歌列表。": ["After saving, restart the game and the new song appears in the song list.", "保存後ゲームを再起動すると、新曲が選曲リストに表示されます。"], "📁 选择歌曲文件夹": ["📁 Choose songs folder", "📁 楽曲フォルダを選択"], "封面预览与取景 · 游戏比例 2:1（2048 × 1024）": ["Cover preview & crop · game ratio 2:1 (2048 × 1024)", "カバープレビューとトリミング · ゲーム比率 2:1（2048 × 1024）"], "选择封面后请先在这里确认最终取景。": ["After choosing a cover, confirm the final crop here.", "カバー選択後、ここで最終的なトリミングを確認してください。"], "用下方滑块，": ["with the slider below,", "下部のスライダーで"], "直接在左侧预览上拖动；右侧会同步显示最终 2:1 封面与游戏选歌卡片框（551×310，按游戏资源尺寸推导，不是截图）。确认后输出 2048×1024 的": [", drag directly on the left preview; the right side shows the final 2:1 cover and the in-game card frame (551×310, derived from asset sizes, not a screenshot). Confirming outputs a 2048×1024", "、左のプレビューを直接ドラッグして調整。右側には最終 2:1 カバーとゲーム内カード枠（551×310、リソース寸法から算出、スクリーンショットではありません）が同期表示されます。確定すると 2048×1024 の"], "取景画布 · 拖动移动": ["Crop canvas · drag to move", "トリミング画面 · ドラッグで移動"], "重置": ["Reset", "リセット"], "最终封面预览 · 2:1": ["Final cover preview · 2:1", "最終カバープレビュー · 2:1"], "这就是写入": ["This is the full image written to", "これは"], "的完整画面。": ["in full.", "に書き込まれる全体像です。"], "游戏选歌卡片框 · 551 × 310": ["In-game card frame · 551 × 310", "ゲーム内カード枠 · 551 × 310"], "按游戏资源里的卡片框比例模拟；用于确认主体不会被卡片框裁掉。": ["Simulated from the in-game frame ratio; use it to confirm the subject is not cropped.", "ゲーム内カード枠の比率を再現したものです。主体が切られないか確認するために使用します。"], "使用裁剪结果": ["Use cropped result", "トリミング結果を使用"], "保留原图 / 跳过": ["Keep original / Skip", "元画像を保持 / スキップ"], "预览音频片段 · 游戏选歌试听": ["Preview audio clip · in-game song preview", "プレビュー音声クリップ · ゲーム内試聴"], "游戏里的试听是": ["The in-game preview is a", "ゲーム内の試聴は"], "独立音频文件": ["separate audio file", "独立したオーディオファイル"], "指向它；没有这个文件游戏就静音。拖动波形上的": ["; without it the game is silent. Drag the", "を指します。このファイルがないとゲームは無音になります。波形の"], "开始 / 结束": ["start / end", "開始 / 終了"], "手柄，或直接在下面输入秒数，试听满意后点「生成预览音频」。确认后写入": ["handles, or enter seconds below; when satisfied press \"Generate preview audio\" to write", "ハンドル、または下の秒数を直接入力して調整。試聴に満足したら「プレビュー音声を生成」で"], "正在读取音频…": ["Reading audio…", "オーディオを読み込み中…"], "开始时间（秒）": ["Start time (s)", "開始時間（秒）"], "结束时间（秒）": ["End time (s)", "終了時間（秒）"], "▶ 试听这一段": ["▶ Play this clip", "▶ この部分を試聴"], "■ 停止试听": ["■ Stop preview", "■ 試聴を停止"], "生成预览音频": ["Generate preview audio", "プレビュー音声を生成"], "清除预览音频": ["Clear preview audio", "プレビュー音声を消去"], "游戏读取的独立文件：intro.wav（WAV / MP3 / OGG 均可，本编辑器生成 WAV）。": ["Separate file read by the game: intro.wav (WAV / MP3 / OGG all work; this editor generates WAV).", "ゲームが読み込む独立ファイル：intro.wav（WAV / MP3 / OGG 対応、本エディタは WAV を生成）。"], "确认删除歌曲": ["Confirm delete song", "楽曲削除の確認"], "这是二次确认：点击「确认删除」后才会真正删除，操作不可撤销。若游戏本地服务器已连接，会把游戏目录里对应的整个歌曲文件夹（song.json / chart.csv / 音频 / 封面）一并删除；未连接时请在状态栏提示下手动移除。": ["This is a confirmation: the song is only deleted after pressing \"Confirm Delete\", and it cannot be undone. If the game local server is connected, the entire matching folder in the game directory (song.json / chart.csv / audio / cover) is deleted too; if not connected, remove it manually as instructed in the status bar.", "これは確認ダイアログです。「削除を確定」を押すと実際に削除され、取り消せません。ゲームローカルサーバー接続時はゲームディレクトリの該当フォルダ全体（song.json / chart.csv / オーディオ / カバー）も削除されます。未接続の場合はステータスバーの案内に従って手動で削除してください。"], "取消": ["Cancel", "キャンセル"], "确认删除": ["Confirm Delete", "削除を確定"], "我的歌曲 · 游戏目录 / 本地": ["My songs · game folder / local", "マイ楽曲 · ゲームフォルダ / ローカル"], "⏸ 暂停": ["⏸ Pause", "⏸ 一時停止"], "1拍": ["1 beat", "1 拍"], "未选中音符。": ["No note selected.", "音符が選択されていません。"], "使用「选择」工具点击谱面上的音符，或直接新建一个。": ["Use the Select tool to click a note on the chart, or create one.", "「選択」ツールで譜面上の音符をクリックするか、新規作成してください。"], "暂无选中音符": ["No note selected", "選択中の音符なし"], "当前": ["Current", "現在"], "最后音符": ["last note", "最後の音符"], "秒 · 谱面总长": ["s · chart length", "秒 · 譜面全長"], "切换后界面文案立即生效，并保存到本机。": ["Takes effect immediately and is saved on this device.", "切替後すぐに反映され、この端末に保存されます。"], "界面语言 / Language / 言語": ["Interface language / Language / 言語", "インターフェース言語 / Language / 言語"], "游戏文件规格：封面比例、音频格式、目录规则": ["Game file specs: cover ratio, audio format, folder rules", "ゲームファイル仕様：カバー比率、オーディオ形式、フォルダ規則"], "快捷键设置 · 部位切换": ["Shortcut keys · Part switch", "ショートカット設定 · 部位切替"], "点击按键框后按任意键设置；手 / 膝 / 脚默认 Q / W / E。设置保存在本机，立即生效。": ["Click a key box and press any key; hand / knee / foot default to Q / W / E. Saved on this device and applied immediately.", "キー枠をクリックして任意のキーを押してください。手 / 膝 / 脚は既定で Q / W / E。設定はこの端末に保存され、すぐ反映されます。"], "恢复默认 Q/W/E": ["Reset to Q/W/E", "Q/W/E にリセット"], "点击后按新按键": ["Click, then press a key", "クリックしてキーを押す"], "按下要绑定的按键（Esc 取消）": ["Press a key to bind (Esc to cancel)", "割り当てるキーを押す（Esc でキャンセル）"], "请用单个字母或数字键": ["Use a single letter or digit key", "英数字 1 文字を押してください"], "该键已被其他功能占用，请换一个键": ["That key is used by another action; choose another", "そのキーは別の機能に割り当て済みです。別のキーを選んでください"], "请用单独的按键，不要带 Ctrl / Alt": ["Use a single key without Ctrl / Alt", "Ctrl / Alt を押さずに単独のキーを押してください"], "已绑定：": ["Bound: ", "割り当てました: "], "已恢复默认 Q / W / E": ["Restored defaults Q / W / E", "デフォルト Q / W / E に戻しました"], "手 HAND · 速度 100~127": ["HAND · velocity 100~127", "手 HAND · 速度 100~127"], "膝 KNEE · 速度 50~99": ["KNEE · velocity 50~99", "膝 KNEE · 速度 50~99"], "脚 FOOT · 速度 1~49": ["FOOT · velocity 1~49", "足 FOOT · 速度 1~49"], "编辑 EDIT": ["Edit", "編集"], "复制": ["Copy", "コピー"], "剪切": ["Cut", "カット"], "粘贴": ["Paste", "貼り付け"], "复制选中的音符 (Ctrl+C)": ["Copy selected notes (Ctrl+C)", "選択した音符をコピー (Ctrl+C)"], "剪切选中的音符 (Ctrl+X)": ["Cut selected notes (Ctrl+X)", "選択した音符をカット (Ctrl+X)"], "粘贴到 HIT 判定线所在拍 (Ctrl+V)": ["Paste at the HIT line beat (Ctrl+V)", "HIT ラインの拍に貼り付け (Ctrl+V)"], "删除所有选中的音符 (Del)": ["Delete all selected notes (Del)", "選択した音符をすべて削除 (Del)"], "点击音符选择 · Ctrl+点击 多选 · Ctrl+拖动 框选 · 拖动已选音符整体移动": ["Click a note to select · Ctrl+click to multi-select · Ctrl+drag to box-select · drag any selected note to move them together", "音符をクリックで選択 · Ctrl+クリックで複数選択 · Ctrl+ドラッグで範囲選択 · 選択音符をドラッグするとまとめて移動"]};
 // typed as { zhText: [en, ja] }; expose per-language lookup views too
 const I18N_EN = {}, I18N_JA = {};
 for (const k in I18N) { I18N_EN[k] = I18N[k][0]; I18N_JA[k] = I18N[k][1]; }
@@ -1073,7 +1087,8 @@ function initUI() {
     part: 0,
     row: 3,
     snapIdx: 2,
-    selUid: null,
+    _selUid: null,
+    selUids: new Set(),
     draft: null,
     audioName: '',
     introName: '',
@@ -1088,6 +1103,29 @@ function initUI() {
     showWaveform: true,      // 时间轴波形显示开关（默认打开）
     audioOffsetMs: 0,        // 音频偏移（毫秒）：正值=音符相对音乐延后，负值=提前；导出时烘焙进 chart.csv 音符 tick
   };
+  // 多选：selUids 保存全部选中音符；selUid 是主选中项（属性面板 / 舞台用）。
+  // 兼容旧代码：直接给 state.selUid 赋值时自动变成单选，赋 null 清空。
+  Object.defineProperty(state, 'selUid', {
+    get() { return this._selUid; },
+    set(v) {
+      this._selUid = (v == null ? null : v);
+      if (v == null) this.selUids.clear();
+      else if (!this.selUids.has(v)) { this.selUids.clear(); this.selUids.add(v); }
+    }
+  });
+  function selHas(uid) { return state.selUids.has(uid); }
+  function setSelSingle(uid) {
+    if (uid == null) { state.selUid = null; return; }
+    state._selUid = uid; state.selUids.clear(); state.selUids.add(uid);
+  }
+  function toggleSel(uid) {
+    if (state.selUids.has(uid)) {
+      state.selUids.delete(uid);
+      if (state._selUid === uid) state._selUid = state.selUids.size ? Array.from(state.selUids)[state.selUids.size - 1] : null;
+    } else { state.selUids.add(uid); state._selUid = uid; }
+  }
+  function clearSel() { state._selUid = null; state.selUids.clear(); }
+  function selectedNotes() { return curNotes().filter(n => state.selUids.has(n.uid)); }
   // 音频波形峰值缓存：key=audioUrl，value={ peaks:Float32Array, dur:number }；解码一次复用
   let waveData = null, waveKey = null, waveDecoding = false;
   const ZOOM_MIN = 28, ZOOM_MAX = 720;   // 时间轴缩放倍率范围（px / 拍）；调大以支持精细编辑与全局总览
@@ -1199,7 +1237,9 @@ function initUI() {
   let audioUrl = null; const audioEl = new Audio(); audioEl.preload = 'auto';
   let audioDurSec = 0;  // 缓存音频真实时长（避免 seek 设置 currentTime 超界后 duration 被浏览器撑大）
   let actx = null;
-  let dragging = null;   // { mode, note, ... }
+  let dragging = null;   // { mode, note/items, ... }
+  let clipboard = null;  // 内部剪贴板：{ items:[{...note, _t:相对tick}] }
+  let marquee = null;    // Ctrl+拖动框选：{ x0,y0,x1,y1,moved,prev,prevPrimary }
   let mapDragging = false;
   let scrub = null;      // 时间轴空白处点击/拖动 = 把点击处设为当前拍（HIT 判定线）
   let wheelAccum = 0;
@@ -1247,6 +1287,7 @@ function initUI() {
   // 音乐时间 t（秒）对应"编辑态 tick"：游戏命中 tick = t*480*bpm/60，回减偏移得到编辑位置
   function waveTickAt(tSec) { return tSec * 480 * state.bpm / 60 - offsetTicksNow(); }
   function getNote(uid) { for (const n of curNotes()) if (n.uid === uid) return n; return null; }
+  function noteAt(l, t) { for (const n of curNotes()) if (n.l === l && n.t === t) return n; return null; }
   function setStatus(msg, cls) {
     const el = $('#status'); if (el) el.dataset.rawMsg = msg;
     const shown = trText(msg);
@@ -1286,7 +1327,10 @@ function initUI() {
     let maxUid = 0, maxGroup = 0;
     for (const k of DIFF_KEYS) for (const n of state.diffs[k]) { maxUid = Math.max(maxUid, n.uid || 0); if (n.group) maxGroup = Math.max(maxGroup, n.group); }
     nextUid = maxUid + 1; nextGroup = maxGroup + 1;
-    if (state.selUid && !getNote(state.selUid)) state.selUid = null;
+    const alive = new Set();
+    for (const k of DIFF_KEYS) for (const n of state.diffs[k]) if (state.selUids.has(n.uid)) alive.add(n.uid);
+    state.selUids = alive;
+    if (state._selUid == null || !alive.has(state._selUid)) state._selUid = alive.size ? Array.from(alive)[0] : null;
     refreshAll();
   }
   function doUndo() { if (!undoStack.length) { setStatus('没有可撤销的操作', ''); return; } redoStack.push(snapshot()); applySnapshot(undoStack.pop()); setStatus('已撤销', ''); }
@@ -1298,18 +1342,90 @@ function initUI() {
   }
   function removeNote(n) { const arr = curNotes(); const i = arr.indexOf(n); if (i >= 0) arr.splice(i, 1); }
   function deleteSelected() {
-    const n = getNote(state.selUid); if (!n) return;
+    const targets = selectedNotes(); if (!targets.length) return;
     pushUndo();
-    if (n.kind === 'dragStart' || n.kind === 'dragLine' || n.kind === 'dragEnd') {
-      // deleting a node of a drag chain: remove the whole chain if it's the start, else just the point
-      if (n.kind === 'dragStart') {
-        const arr = curNotes(); let removed = 0;
-        for (let i = arr.length - 1; i >= 0; i--) if (arr[i].group === n.group) { arr.splice(i, 1); removed++; }
-        setStatus(`已删除整条拖拽链 (${removed} 个节点)`, '');
-      } else { removeNote(n); setStatus('已删除拖拽节点', ''); }
-    } else { removeNote(n); setStatus('已删除音符', ''); }
-    state.selUid = null;
+    const arr = curNotes();
+    const kill = new Set();
+    for (const n of targets) {
+      if (n.kind === 'dragStart') { for (const m of arr) if (m.group === n.group) kill.add(m.uid); }
+      else kill.add(n.uid);
+    }
+    for (let i = arr.length - 1; i >= 0; i--) if (kill.has(arr[i].uid)) arr.splice(i, 1);
+    const picked = targets.length;
+    clearSel();
+    setStatus(kill.size > picked ? `已删除 ${picked} 个选中项（含整条拖拽链，共 ${kill.size} 个节点）` : `已删除 ${kill.size} 个音符`, '');
     refreshAll();
+  }
+  function selectAllNotes() {
+    const notes = curNotes();
+    state.selUids.clear();
+    for (const n of notes) state.selUids.add(n.uid);
+    state._selUid = notes.length ? notes[notes.length - 1].uid : null;
+    refreshAll();
+    setStatus(notes.length ? `已全选当前难度的 ${notes.length} 个音符` : '当前难度还没有音符', notes.length ? 'ok' : 'warn');
+  }
+  function copySelected() {
+    const targets = selectedNotes();
+    if (!targets.length) { setStatus('没有选中的音符：先点击音符，或按住 Ctrl 点击 / 拖动框选', 'warn'); return null; }
+    const arr = curNotes();
+    // 选中拖拽链任一节点时，整条链一起复制，避免复制出缺少起点 / 终点的残缺链
+    const groups = new Set(targets.filter(n => n.kind === 'dragStart' || n.kind === 'dragLine' || n.kind === 'dragEnd').map(n => n.group));
+    const picked = arr.filter(n => state.selUids.has(n.uid) || (groups.size && n.group !== undefined && groups.has(n.group)));
+    const minT = Math.min.apply(null, picked.map(n => n.t));
+    clipboard = { items: picked.map(n => { const o = Object.assign({}, n); o._t = n.t - minT; return o; }) };
+    setStatus(`已复制 ${picked.length} 个音符（粘贴时对齐到 HIT 判定线所在拍）`, 'ok');
+    return clipboard;
+  }
+  function cutSelected() {
+    const targets = selectedNotes();
+    if (!targets.length) { setStatus('没有选中的音符：先点击音符，或按住 Ctrl 点击 / 拖动框选', 'warn'); return; }
+    const c = copySelected(); if (!c) return;
+    const count = c.items.length;
+    deleteSelected();
+    setStatus(`已剪切 ${count} 个音符`, 'ok');
+  }
+  function pasteClipboard() {
+    if (!clipboard || !clipboard.items.length) { setStatus('剪贴板为空：先选中音符并按 Ctrl+C 复制', 'warn'); return; }
+    const arr = curNotes();
+    const anchor = snapT(Math.round(view.beat * 480));
+    const taken = new Set(arr.map(n => `${n.l}|${n.t}`));
+    const planned = clipboard.items.map(it => ({ it, l: it.l, t: Math.max(0, anchor + it._t) }));
+    // 拖拽链整组校验：组内任一节点位置冲突就整组跳过，保证链结构完整
+    const badGroups = new Set();
+    for (const p of planned) {
+      if (p.it.group !== undefined && p.it.group !== null && taken.has(`${p.l}|${p.t}`)) badGroups.add(p.it.group);
+    }
+    const accepted = [];
+    let skipped = 0;
+    for (const p of planned) {
+      const k = `${p.l}|${p.t}`;
+      const isDrag = p.it.group !== undefined && p.it.group !== null;
+      if (taken.has(k) || (isDrag && badGroups.has(p.it.group))) { skipped++; continue; }
+      taken.add(k); accepted.push(p);
+    }
+    if (!accepted.length) {
+      setStatus('粘贴位置（HIT 判定线所在拍）已有音符：已跳过，不会在同一位置重复放置', 'warn');
+      refreshAll(); return;
+    }
+    pushUndo();
+    const gmap = new Map();
+    const pasted = [];
+    for (const p of accepted) {
+      const o = Object.assign({}, p.it);
+      delete o._t;
+      o.l = p.l; o.t = p.t; o.uid = nextUid++;
+      if (o.group !== undefined && o.group !== null) {
+        if (!gmap.has(o.group)) gmap.set(o.group, nextGroup++);
+        o.group = gmap.get(o.group);
+      }
+      arr.push(o); pasted.push(o);
+    }
+    state.selUids.clear();
+    for (const o of pasted) state.selUids.add(o.uid);
+    state._selUid = pasted[pasted.length - 1].uid;
+    setStatus(`已粘贴 ${pasted.length} 个音符到第 ${(anchor / 480).toFixed(3)} 拍${skipped ? `（跳过 ${skipped} 个：该位置已有音符）` : ''}`, 'ok');
+    refreshAll();
+    return pasted;
   }
 
   // ---------------- geometry ----------------
@@ -1879,7 +1995,7 @@ function initUI() {
         c.restore();
       }
       // 选中：白色虚线圈 + X/Y 标签
-      if (n.uid === state.selUid) {
+      if (selHas(n.uid)) {
         c.save(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.shadowColor = p.color; c.shadowBlur = 10;
         c.beginPath(); c.arc(x, y, cell * 0.66, 0, Math.PI * 2); c.stroke(); c.restore();
         const fs = fpx(19, s, 9);
@@ -1985,6 +2101,8 @@ function initUI() {
   function stagePlaceAt(l, r) {
     if (state.tool === 'select') return;
     const t = stagePlaceTick();
+    const dupN = noteAt(l, t);
+    if (dupN) { state.selUid = dupN.uid; setStatus('该位置已有音符：已改为选中它，不会重复放置', 'warn'); refreshAll(); return; }
     if (state.tool === 'drag') {
       if (state.draft) { setStatus('拖拽链进行中：请在右侧时间轴继续点击轨迹点（Shift+点击结束），或回车结束 / 右键取消', 'warn'); return; }
       pushUndo(); draftUndoLen = undoStack.length;
@@ -2020,16 +2138,23 @@ function initUI() {
       if (sn) { centerOnBeat(sn.t / 480); refreshStats(); setStatus(`时间轴已定位到选中音符：第 ${(sn.t / 480).toFixed(2)} 拍`, 'ok'); }
       return;
     }
-    if (state.tool === 'select') {
-      if (state.draft) cancelDraft();
-      if (note) {
-        state.selUid = note.uid;
-        STG.drag = { note, pushed: false };
+    if (state.tool === 'select' && state.draft) cancelDraft();
+    // 已有音符：任何工具下点击都先选中，按住可拖动改 X/Y（Ctrl+点击 多选）
+    if (note && !(state.tool === 'drag' && state.draft)) {
+      if (e.ctrlKey || e.metaKey) {
+        toggleSel(note.uid);
         refreshAll();
-        setStatus(`已选中 ${KIND_LABEL[note.kind]} · ${stageCellName(note.l, note.r)} · 第 ${(note.t / 480).toFixed(2)} 拍（按住拖到别的格子可改 X/Y）`, '');
-      } else { state.selUid = null; refreshAll(); }
+        setStatus(state.selUids.size ? `已选中 ${state.selUids.size} 个音符` : '已取消选中', '');
+        return;
+      }
+      if (!selHas(note.uid)) setSelSingle(note.uid);
+      else state._selUid = note.uid;
+      STG.drag = { note, pushed: false };
+      refreshAll();
+      setStatus(`已选中 ${KIND_LABEL[note.kind]} · ${stageCellName(note.l, note.r)} · 第 ${(note.t / 480).toFixed(2)} 拍（按住拖到别的格子可改 X/Y）`, '');
       return;
     }
+    if (state.tool === 'select') { clearSel(); refreshAll(); return; }
     if (!cell) return;
     stagePlaceAt(cell.l, cell.r);
   }
@@ -2407,7 +2532,7 @@ function initUI() {
         const bw = Math.max(14, g.colW * 0.34);
         const top = Math.min(y, yEnd), bot = Math.max(y, yEnd);
         if (bot < -40 || top > H + 40) continue;
-        const a = (n.uid === state.selUid) ? 1 : dimPast(y, n.t);
+        const a = selHas(n.uid) ? 1 : dimPast(y, n.t);
         ctx2.globalAlpha = a;
         const grad = ctx2.createLinearGradient(0, top, 0, bot);
         grad.addColorStop(0, p.dim + '0.52)'); grad.addColorStop(1, p.dim + '0.28)');
@@ -2428,7 +2553,7 @@ function initUI() {
         rr(ctx2, x - bw / 2 - 3, yEnd - 4, bw + 6, 8, 4); ctx2.fill();
         ctx2.globalAlpha = 1;
         // handle when selected
-        if (n.uid === state.selUid) {
+        if (selHas(n.uid)) {
           ctx2.beginPath(); ctx2.arc(x, yEnd, 9, 0, 7); ctx2.fillStyle = '#0c1020'; ctx2.fill();
           ctx2.lineWidth = 2.5; ctx2.strokeStyle = '#fff'; ctx2.stroke();
           ctx2.fillStyle = p.color; ctx2.beginPath(); ctx2.arc(x, yEnd, 3.5, 0, 7); ctx2.fill();
@@ -2487,7 +2612,7 @@ function initUI() {
         ctx2.globalAlpha = 1;
       }
       // selection ring
-      if (n.uid === state.selUid) {
+      if (selHas(n.uid)) {
         const rad = g.colW * 0.44;
         ctx2.save(); ctx2.strokeStyle = '#ffffff'; ctx2.lineWidth = 2; ctx2.setLineDash([5, 4]); ctx2.shadowColor = partOf(n.part).color; ctx2.shadowBlur = 12;
         ctx2.beginPath(); ctx2.arc(x, y, rad, 0, 7); ctx2.stroke(); ctx2.restore();
@@ -2512,6 +2637,19 @@ function initUI() {
     }
 
     ctx2.restore();   // end notes clip
+
+    // 3.5) Ctrl+拖动 框选矩形
+    if (marquee && marquee.moved) {
+      const bx = Math.min(marquee.x0, marquee.x1), by = Math.min(marquee.y0, marquee.y1);
+      const bw = Math.abs(marquee.x1 - marquee.x0), bh = Math.abs(marquee.y1 - marquee.y0);
+      ctx2.save();
+      ctx2.fillStyle = 'rgba(95,212,255,.14)';
+      ctx2.strokeStyle = 'rgba(140,225,255,.95)';
+      ctx2.lineWidth = 1.5; ctx2.setLineDash([6, 4]);
+      ctx2.fillRect(bx, by, bw, bh);
+      ctx2.strokeRect(bx + 0.5, by + 0.5, Math.max(0, bw - 1), Math.max(0, bh - 1));
+      ctx2.restore();
+    }
 
     // 4) hover ghost (creation tools, not while dragging)
     if (!dragging && !state.draft && lastMouseCell && (state.tool === 'normal' || state.tool === 'sweep' || state.tool === 'hold' || state.tool === 'drag')) {
@@ -2642,50 +2780,91 @@ function initUI() {
   }
 
   // ---------------- drag interactions ----------------
-  function beginMove(n, m) {
-    const g = geom();
-    dragging = { mode: 'move', note: n, startTick: n.t, startL: n.l, grabDy: m.y - yOfTick(n.t), pushed: false };
+  function beginMove(n, m, collapse) {
+    // 多选时拖动任一选中音符，整组一起移动
+    const list = selHas(n.uid) ? selectedNotes() : [n];
+    const items = list.map(o => ({ note: o, t0: o.t, l0: o.l }));
+    dragging = { mode: 'move', note: n, items, startTick: n.t, startL: n.l, grabDy: m.y - yOfTick(n.t), pushed: false, moved: false, collapse: !!collapse };
   }
-  function beginHoldResize(n) { dragging = { mode: 'holdResize', note: n, pushed: false }; }
+  function beginHoldResize(n, collapse) {
+    dragging = { mode: 'holdResize', note: n, pushed: false, moved: false, collapse: !!collapse };
+  }
 
   function dragChainClick(pos, shift) {
     const d = state.draft;
     if (!d) return;
-    if (pos.t <= d.lastT) { setStatus('拖拽链的时间必须递增：请在更靠上的位置点击', 'warn'); return; }
-    if (shift) {
-      // finish: auto lines between lastT and pos.t
-      const step = snapTicks() || 120;
-      const lastL = d.lastL, lastR = d.lastR;
-      const span = pos.t - d.lastT;
-      const steps = Math.max(1, Math.round(span / step));
-      for (let k = 1; k < steps; k++) {
-        const f = k / steps;
-        const l = Math.round(lastL + (pos.l - lastL) * f), r = Math.round(lastR + (state.row - lastR) * f);
-        addNote({ kind: 'dragLine', l: clamp(l, 0, 6), r: clamp(r, 0, 6), t: d.lastT + Math.round(span * f), group: d.group });
+    if (pos.t <= d.lastT) {
+      // Shift+点击 落在最后一个轨迹点上：把它直接转成终点，不再多生成一个点
+      if (shift) {
+        const nodes = curNotes().filter(n => n.group === d.group).sort((a, b) => a.t - b.t);
+        const last = nodes[nodes.length - 1];
+        if (last && last.kind === 'dragLine' && last.t === pos.t && last.l === pos.l) {
+          last.kind = 'dragEnd';
+          state.draft = null; setSelSingle(last.uid);
+          setStatus('拖拽链已完成（最后一点已作为终点）', 'ok'); refreshAll(); return;
+        }
       }
+      setStatus('拖拽链的时间必须递增：请在更靠上的位置点击', 'warn'); return;
+    }
+    if (shift) {
+      // 结束：只在点击位置放一个终点；若该位置已被其他音符占用则拒绝
+      if (noteAt(pos.l, pos.t)) { setStatus('终点位置已有其他音符，请换一个位置', 'warn'); return; }
       const endN = addNote({ kind: 'dragEnd', l: pos.l, r: state.row, t: pos.t, group: d.group });
-      state.draft = null; state.selUid = endN.uid;
+      state.draft = null; setSelSingle(endN.uid);
       setStatus('拖拽链已完成', 'ok'); refreshAll(); return;
     }
+    // 普通点击：一次点击只加一个轨迹点
+    if (noteAt(pos.l, pos.t)) { setStatus('该位置已有音符，不能再放轨迹点', 'warn'); return; }
     const ln = addNote({ kind: 'dragLine', l: pos.l, r: state.row, t: pos.t, group: d.group });
     d.lastT = pos.t; d.lastL = pos.l; d.lastR = state.row;
-    state.selUid = ln.uid;
+    setSelSingle(ln.uid);
     refreshAll();
   }
   function finishDraftByEnter() {
     const d = state.draft; if (!d) return;
+    const nodes = curNotes().filter(n => n.group === d.group).sort((a, b) => a.t - b.t);
+    const last = nodes[nodes.length - 1];
+    if (last && last.kind === 'dragLine') {
+      // 回车结束：把最后一个轨迹点原样作为终点，不再额外多出一个点
+      last.kind = 'dragEnd';
+      state.draft = null; setSelSingle(last.uid);
+      setStatus('拖拽链已完成（回车结束，最后一点作为终点）', 'ok'); refreshAll(); return;
+    }
+    if (last && last.kind === 'dragEnd') {
+      state.draft = null; setSelSingle(last.uid);
+      setStatus('拖拽链已完成', 'ok'); refreshAll(); return;
+    }
+    // 只放了起点：数据要求终点必须在起点之后，只能补一个终点
     const step = snapTicks() || 120;
     const endN = addNote({ kind: 'dragEnd', l: d.lastL, r: d.lastR, t: d.lastT + step, group: d.group });
-    state.draft = null; state.selUid = endN.uid;
+    state.draft = null; setSelSingle(endN.uid);
     setStatus('拖拽链已完成（回车结束）', 'ok'); refreshAll();
   }
   function cancelDraft() {
     const d = state.draft; if (!d) return;
     const arr = curNotes();
     for (let i = arr.length - 1; i >= 0; i--) if (arr[i].group === d.group) arr.splice(i, 1);
-    state.draft = null; state.selUid = null;
+    state.draft = null; clearSel();
     if (undoStack.length > draftUndoLen) undoStack.length = draftUndoLen;
     setStatus('已取消拖拽链', ''); refreshAll();
+  }
+  function marqueeSelect(mq) {
+    const x1 = Math.min(mq.x0, mq.x1), x2 = Math.max(mq.x0, mq.x1);
+    const y1 = Math.min(mq.y0, mq.y1), y2 = Math.max(mq.y0, mq.y1);
+    const hit = [];
+    for (const n of curNotes()) {
+      const cx = cellCenter(n.l), cy = yOfTick(n.t);
+      let inside = cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2;
+      if (!inside && n.kind === 'hold') {
+        const cy2 = yOfTick(n.t + n.len * 480);
+        inside = cx >= x1 && cx <= x2 && Math.max(cy, cy2) >= y1 && Math.min(cy, cy2) <= y2;
+      }
+      if (inside) hit.push(n);
+    }
+    state.selUids.clear();
+    for (const n of hit) state.selUids.add(n.uid);
+    state._selUid = hit.length ? hit[hit.length - 1].uid : null;
+    return hit.length;
   }
 
   function onDown(e) {
@@ -2700,33 +2879,52 @@ function initUI() {
     if (view.hintRect && m.x >= view.hintRect.x && m.x <= view.hintRect.x + view.hintRect.w && m.y >= view.hintRect.y && m.y <= view.hintRect.y + view.hintRect.h) {
       focusFirstNote(); return;
     }
-    // 1) draft drag chain
+    // 1) 正在绘制拖拽链：点击加轨迹点 / Shift+点击 结束
     if (state.tool === 'drag' && state.draft) {
       const pos = posFromMouse(m.x, m.y);
       if (!pos) { setStatus('请在网格内点击', 'warn'); return; }
       dragChainClick(pos, e.shiftKey);
       return;
     }
-    // 2) select tool: hit test
-    if (state.tool === 'select') {
-      const hit = hitTest(m.x, m.y);
-      if (hit) {
-        state.selUid = hit.note.uid;
+    const ctrl = e.ctrlKey || e.metaKey;
+    const hit = hitTest(m.x, m.y);
+    // 2) 点击已有音符：任意工具下都能选中或拖动；Ctrl+点击 加选 / 取消选中
+    if (hit) {
+      if (ctrl) {
+        toggleSel(hit.note.uid);
         refreshAll();
-        if (hit.part === 'holdEnd') beginHoldResize(hit.note); else beginMove(hit.note, m);
+        setStatus(state.selUids.size ? `已选中 ${state.selUids.size} 个音符` : '已取消选中', '');
         return;
       }
-      state.selUid = null;
-      // 点空白处：把点击位置对应的时间设为当前拍（HIT 判定线），按吸附对齐；按住上下拖可连续擦洗
+      let collapse = false;
+      if (!selHas(hit.note.uid)) setSelSingle(hit.note.uid);
+      else if (state.selUids.size > 1) collapse = true;
+      else state._selUid = hit.note.uid;
+      refreshAll();
+      if (hit.part === 'holdEnd') beginHoldResize(hit.note, collapse);
+      else beginMove(hit.note, m, collapse);
+      return;
+    }
+    // 3) Ctrl + 在空白处拖动 = 框选
+    if (ctrl) {
+      marquee = { x0: m.x, y0: m.y, x1: m.x, y1: m.y, moved: false, prev: new Set(state.selUids), prevPrimary: state._selUid };
+      return;
+    }
+    // 4) 选择工具点空白：清除选择并把该拍跳到 HIT 判定线
+    if (state.tool === 'select') {
+      clearSel();
       const rawB = view.beat + (g.hitY - m.y) / view.pxPerBeat;
       scrub = { y0: m.y, raw0: rawB };
       view.beat = clampViewBeat(snapBeat(rawB, -0.5));
       refreshAll();
       return;
     }
-    // 3) creation tools
+    // 5) 创建工具：空白处点击放置（同一位置已有音符时不重复放置）
+    if (e.shiftKey) { setStatus('Shift+点击 只用于结束正在绘制的拖拽链', 'warn'); return; }
     const pos = posFromMouse(m.x, m.y);
     if (!pos) return;
+    const dup = noteAt(pos.l, pos.t);
+    if (dup) { setSelSingle(dup.uid); refreshAll(); setStatus('该位置已有音符：已改为选中它，不会重复放置', 'warn'); return; }
     if (state.tool === 'normal' || state.tool === 'sweep') {
       pushUndo();
       const n = addNote({ kind: state.tool, l: pos.l, r: state.row, t: pos.t });
@@ -2738,7 +2936,7 @@ function initUI() {
       pushUndo();
       const n = addNote({ kind: 'hold', len: 1, l: pos.l, r: state.row, t: pos.t });
       state.selUid = n.uid;
-      dragging = { mode: 'holdResize', note: n, pushed: true, creating: true };
+      dragging = { mode: 'holdResize', note: n, pushed: true, creating: true, moved: false };
       setStatus(`长按音符：向下拖动设定拍数（当前 ${n.len} 拍）`, '');
       refreshAll();
     } else if (state.tool === 'drag') {
@@ -2756,32 +2954,45 @@ function initUI() {
     const m = mousePos(e); lastMouseCell = m;
     if (mapDragging) { minimapJump(m.y); return; }
     if (scrub) { view.beat = clampViewBeat(snapBeat(scrub.raw0 + (scrub.y0 - m.y) / view.pxPerBeat, -0.5)); return; }
-    if (!dragging) {
-      // hover cursor hint over minimap / jump box
-      if (e.target === canvas && !state.draft) canvas.style.cursor = (inMinimap(m.x, m.y) || (view.hintRect && m.x >= view.hintRect.x && m.x <= view.hintRect.x + view.hintRect.w && m.y >= view.hintRect.y && m.y <= view.hintRect.y + view.hintRect.h)) ? 'pointer' : (state.tool === 'select' ? 'default' : 'crosshair');
+    if (marquee) {
+      marquee.x1 = m.x; marquee.y1 = m.y;
+      if (Math.abs(marquee.x1 - marquee.x0) > 3 || Math.abs(marquee.y1 - marquee.y0) > 3) marquee.moved = true;
       return;
     }
-    const g = geom();
-    const d = dragging, n = d.note;
-    if (!d.pushed) {
-      // lazily push undo on first real change
-      if (d.mode === 'move') {
-        const dx = cellOfX(m.x), rawT = tickOfY(m.y - d.grabDy);
-        const t = snapT(rawT);
-        if (t !== d.startTick || clamp(dx, 0, 6) !== d.startL) { pushUndo(); d.pushed = true; }
-      } else if (d.mode === 'holdResize' && !d.creating) {
-        const len = clamp(Math.round((snapT(tickOfY(m.y)) - n.t) / 480), 1, 64);
-        if (len !== n.len) { pushUndo(); d.pushed = true; }
+    if (!dragging) {
+      // hover cursor hint
+      if (e.target === canvas) {
+        let cur = 'crosshair';
+        if (!state.draft) {
+          if (inMinimap(m.x, m.y) || (view.hintRect && m.x >= view.hintRect.x && m.x <= view.hintRect.x + view.hintRect.w && m.y >= view.hintRect.y && m.y <= view.hintRect.y + view.hintRect.h)) cur = 'pointer';
+          else if (hitTest(m.x, m.y)) cur = 'move';
+          else cur = state.tool === 'select' ? 'default' : 'crosshair';
+        }
+        canvas.style.cursor = cur;
       }
+      return;
     }
+    const d = dragging, n = d.note;
     if (d.mode === 'move') {
-      const l = clamp(cellOfX(m.x), 0, 6);
-      const rawT = tickOfY(m.y - d.grabDy);
-      let t = snapT(rawT);
-      n.l = l; n.t = Math.max(0, t);
+      const dx = clamp(cellOfX(m.x), 0, 6) - d.startL;
+      const t = snapT(tickOfY(m.y - d.grabDy));
+      const dy = t - d.startTick;
+      let minL = 6, maxL = 0, minT = Infinity;
+      for (const it of d.items) { minL = Math.min(minL, it.l0); maxL = Math.max(maxL, it.l0); minT = Math.min(minT, it.t0); }
+      const dl = clamp(dx, -minL, 6 - maxL);
+      const dtt = Math.max(dy, -minT);
+      if (!d.pushed) {
+        if (dl !== 0 || dtt !== 0) { pushUndo(); d.pushed = true; } else return;
+      }
+      d.moved = true;
+      for (const it of d.items) { it.note.l = it.l0 + dl; it.note.t = it.t0 + dtt; }
       refreshInspector();
     } else if (d.mode === 'holdResize') {
       const len = clamp(Math.round((snapT(tickOfY(m.y)) - n.t) / 480), 1, 64);
+      if (!d.pushed) {
+        if (len !== n.len) { pushUndo(); d.pushed = true; } else return;
+      }
+      d.moved = true;
       n.len = len;
       refreshInspector();
     }
@@ -2789,8 +3000,23 @@ function initUI() {
   function onUp(e) {
     if (mapDragging) { mapDragging = false; return; }
     if (scrub) { scrub = null; refreshStats(); return; }
+    if (marquee) {
+      const mq = marquee; marquee = null;
+      if (mq.moved) {
+        const cnt = marqueeSelect(mq);
+        setStatus(cnt ? `已框选 ${cnt} 个音符` : '框选范围内没有音符', cnt ? 'ok' : '');
+      } else {
+        // Ctrl+点击空白：保持原有选择
+        state.selUids = new Set(mq.prev);
+        state._selUid = mq.prevPrimary;
+      }
+      refreshAll();
+      return;
+    }
     if (!dragging) return;
     const d = dragging; dragging = null;
+    if (d.mode === 'move' && d.collapse && !d.moved) setSelSingle(d.note.uid);
+    if (d.mode === 'holdResize' && d.collapse && !d.moved) setSelSingle(d.note.uid);
     if (d.mode === 'holdResize' && d.creating) {
       setStatus(`已添加长按音符 · ${d.note.len} 拍`, 'ok');
       if (state.sfx) { ensureCtx(); beep(d.note.part); }
@@ -2835,6 +3061,10 @@ function initUI() {
       if (e.key === 'Escape') e.target.blur();
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); copySelected(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') { e.preventDefault(); cutSelected(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') { e.preventDefault(); pasteClipboard(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllNotes(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); exportCsv(); return; }
@@ -2862,15 +3092,19 @@ function initUI() {
     }
   });
   function nudgeSelected(dl) {
-    const n = getNote(state.selUid); if (!n) return;
-    const nl = clamp(n.l + dl, 0, 6); if (nl === n.l) return;
-    pushUndo(); n.l = nl; refreshAll();
+    const list = selectedNotes(); if (!list.length) return;
+    if (!list.some(n => clamp(n.l + dl, 0, 6) !== n.l)) return;
+    pushUndo();
+    for (const n of list) n.l = clamp(n.l + dl, 0, 6);
+    refreshAll();
   }
   function nudgeSelectedTime(dir) {
-    const n = getNote(state.selUid); if (!n) return;
+    const list = selectedNotes(); if (!list.length) return;
     const st = snapTicks() || 60;
-    const nt = Math.max(0, n.t + dir * st);
-    pushUndo(); n.t = nt; refreshAll();
+    if (!list.some(n => Math.max(0, n.t + dir * st) !== n.t)) return;
+    pushUndo();
+    for (const n of list) n.t = Math.max(0, n.t + dir * st);
+    refreshAll();
   }
 
   // ---------------- configurable part shortcut keys ----------------
@@ -3029,7 +3263,9 @@ function initUI() {
       const col = isSel ? p.color : (ci ? partOf(ci.part).color : '');
       mini += `<button type="button" data-l="${lx}" data-r="${ry}" class="${isSel ? 'sel' : ''}" style="${isSel ? `background:${p.dim};color:${p.color}` : ''}" title="X${lx} · Y${ry}（R${ry + 1}）${ci ? ' · 当前难度该格 ' + ci.cnt + ' 个音符' : ''} · 点击把选中音符移到这里">${(!isSel && ci) ? `<i style="background:${col};opacity:.55"></i>` : ''}</button>`;
     }
+    const selCount = state.selUids.size;
     el.innerHTML = `
+      ${selCount > 1 ? `<div class="hint" style="margin:0 0 6px;color:#9fe9ff">已选中 ${selCount} 个音符：拖动任一选中音符可整体移动，Ctrl+C / X / V 复制 / 剪切 / 粘贴，Del 删除全部。</div>` : ''}
       <div class="selhead"><img id="inspImg" src="${IMG[noteImageKey(n)]}" alt=""><div><div class="nm">${KIND_LABEL[n.kind]}</div><div class="sub">${p.cn} ${p.en} · MIDI ${LR_TO_PITCH(n.l, n.r)}</div></div></div>
       <div class="xyrow">
         <div class="minixy" id="inspXY">${mini}</div>
@@ -4391,6 +4627,10 @@ function initUI() {
 
   // ---------------- boot ----------------
   buildStaticUI();
+  $('#btnCopy').onclick = () => copySelected();
+  $('#btnCut').onclick = () => cutSelected();
+  $('#btnPaste').onclick = () => pasteClipboard();
+  $('#btnDeleteSel').onclick = () => deleteSelected();
   loadPartKeys();
   bindPartKeySettings();
   refreshPartKeyLabels();
