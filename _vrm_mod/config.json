@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "model": "",
+  "scale": 0.0,
+  "offsetY": 0.0,
+  "yawOffset": 0.0,
+  "shader": "toon",
+  "hideOriginal": true,
+  "log": true,
+  "lastDir": "",
+  "vr": false,
+  "vrMirror": true,
+  "vrMap": {
+    "head": "auto",
+    "chest": "",
+    "hips": "",
+    "leftShoulder": "",
+    "rightShoulder": "",
+    "leftElbow": "",
+    "rightElbow": "",
+    "leftHand": "auto",
+    "rightHand": "auto",
+    "leftKnee": "",
+    "rightKnee": "",
+    "leftFoot": "",
+    "rightFoot": ""
+  }
+}

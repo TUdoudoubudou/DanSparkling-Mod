@@ -1,0 +1,16 @@
+# 运行时产物 / 个人数据（不要提交）
+__pycache__/
+*.pyc
+_offline_mod/server.log
+_offline_mod/offline_fix.log
+_offline_mod/scores.json
+_offline_mod/option.cfg
+_vrm_mod/mod.log
+_vrm_mod/avatar.vrm
+_vrm_mod/models/*
+_vrm_mod/backup/*
+_custom_songs/*
+!_custom_songs/.gitkeep
+!_vrm_mod/models/.gitkeep
+!_vrm_mod/backup/.gitkeep
+mod_release/*.zip
