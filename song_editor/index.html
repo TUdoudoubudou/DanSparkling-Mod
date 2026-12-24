@@ -1315,7 +1315,12 @@ function initUI() {
   }
 
   // ---------------- model ops ----------------
-  function snapshot() { return JSON.stringify({ tempo: Math.round(60000000 / state.bpm), title: state.title, diffs: state.diffs }); }
+  function snapshot() {
+    return JSON.stringify({
+      tempo: Math.round(60000000 / state.bpm), title: state.title, diffs: state.diffs,
+      draft: state.draft ? Object.assign({}, state.draft) : null,
+    });
+  }
   function pushUndo() {
     undoStack.push(snapshot());
     if (undoStack.length > 80) undoStack.shift();
@@ -1333,10 +1338,53 @@ function initUI() {
     for (const k of DIFF_KEYS) for (const n of state.diffs[k]) if (state.selUids.has(n.uid)) alive.add(n.uid);
     state.selUids = alive;
     if (state._selUid == null || !alive.has(state._selUid)) state._selUid = alive.size ? Array.from(alive)[0] : null;
+    // 撤销 / 重做会还原“拖拽链绘制中”的状态：未完成的链继续处于绘制中，并自动切回拖拽工具
+    const d = o.draft;
+    const draftAlive = !!(d && state.diffs[curDiff()] && state.diffs[curDiff()].some(n => n.group === d.group && (n.kind === 'dragStart' || n.kind === 'dragLine' || n.kind === 'dragEnd')));
+    if (draftAlive) {
+      state.draft = { group: d.group, lastT: d.lastT, lastL: d.lastL, lastR: d.lastR, startPart: d.startPart };
+      applyTool('drag');
+    } else {
+      state.draft = null;
+    }
     refreshAll();
   }
   function doUndo() { if (!undoStack.length) { setStatus('没有可撤销的操作', ''); return; } redoStack.push(snapshot()); applySnapshot(undoStack.pop()); setStatus('已撤销', ''); }
   function doRedo() { if (!redoStack.length) return; undoStack.push(snapshot()); applySnapshot(redoStack.pop()); setStatus('已重做', ''); }
+  // ---------------- drag chain structure ----------------
+  function chainKindRank(k) { return k === 'dragStart' ? 0 : (k === 'dragEnd' ? 2 : 1); }
+  // 拖拽链节点按时间排序（同一拍时按 起点 < 轨迹点 < 终点 再按创建顺序，保证稳定）
+  function sortChainNodes(nodes) {
+    return nodes.slice().sort((a, b) => (a.t - b.t) || (chainKindRank(a.kind) - chainKindRank(b.kind)) || (a.uid - b.uid));
+  }
+  // 拖拽链结构归一化：支持事后编辑（拖动/微调任意节点）。每次都按时间重新排序，
+  // 把最早的节点作为起点、最晚的作为终点、中间的都作为轨迹点（中继点），
+  // 连线时只连接排序后相邻的两个节点——不会出现有中继点时起点直接连到终点。
+  function normalizeChains() {
+    const arr = curNotes();
+    const groups = new Map();
+    for (const n of arr) {
+      if (n.kind !== 'dragStart' && n.kind !== 'dragLine' && n.kind !== 'dragEnd') continue;
+      if (n.group === undefined || n.group === null) continue;
+      if (state.draft && n.group === state.draft.group) continue; // 正在绘制的草稿链保持原样
+      if (!groups.has(n.group)) groups.set(n.group, []);
+      groups.get(n.group).push(n);
+    }
+    for (const nodes of groups.values()) {
+      const sorted = sortChainNodes(nodes);
+      const hasStart = nodes.some(n => n.kind === 'dragStart');
+      const hasEnd = nodes.some(n => n.kind === 'dragEnd');
+      const lastIdx = sorted.length - 1;
+      for (let i = 0; i < sorted.length; i++) {
+        const n = sorted[i];
+        let k = 'dragLine';
+        if (i === 0 && hasStart) k = 'dragStart';
+        else if (i === lastIdx && hasEnd && lastIdx > 0) k = 'dragEnd';
+        else if (i === lastIdx && lastIdx === 0 && hasEnd && !hasStart) k = 'dragEnd';
+        if (n.kind !== k) n.kind = k;
+      }
+    }
+  }
   function addNote(props) {
     const n = Object.assign({ uid: nextUid++, part: state.part, l: 3, r: state.row, t: 0, len: 0, kind: 'normal' }, props);
     curNotes().push(n);
@@ -1745,9 +1793,9 @@ function initUI() {
       chains.get(n.group).push(n);
     }
     for (const nodes of chains.values()) {
-      nodes.sort((a, b) => a.t - b.t);
-      for (let i = 0; i < nodes.length - 1; i++) {
-        const a = nodes[i], b = nodes[i + 1];
+      const ordered = sortChainNodes(nodes);
+      for (let i = 0; i < ordered.length - 1; i++) {
+        const a = ordered[i], b = ordered[i + 1];
         if (!visIds.has(a.uid) || !visIds.has(b.uid)) continue;
         const pt = partOf(a.part);
         out.push({ kind: 'drag', x: G.cx(a.l), y: G.cy(a.r), x2: G.cx(b.l), y2: G.cy(b.r),
@@ -1942,9 +1990,9 @@ function initUI() {
         chains.get(n.group).push(n);
       }
       for (const nodes of chains.values()) {
-        nodes.sort((a, b) => a.t - b.t);
-        const pts = nodes.map(n => ({ x: G.cx(n.l), y: G.cy(n.r), st: stageNoteState(n, nowBeat), n }));
-        const p = partOf(nodes[0].part);
+        const ordered = sortChainNodes(nodes);
+        const pts = ordered.map(n => ({ x: G.cx(n.l), y: G.cy(n.r), st: stageNoteState(n, nowBeat), n }));
+        const p = partOf(ordered[0].part);
         for (let i = 0; i < pts.length - 1; i++) {
           const a = pts[i], b = pts[i + 1];
           const al = Math.max(a.st ? a.st.alpha : 0, b.st ? b.st.alpha : 0);
@@ -2124,7 +2172,8 @@ function initUI() {
     if (dupN) { state.selUid = dupN.uid; setStatus('该位置已有音符：已改为选中它，不会重复放置', 'warn'); refreshAll(); return; }
     if (state.tool === 'drag') {
       if (state.draft) { setStatus('拖拽链进行中：请在右侧时间轴继续点击轨迹点（Shift+点击结束），或回车结束 / 右键取消', 'warn'); return; }
-      pushUndo(); draftUndoLen = undoStack.length;
+      draftUndoLen = undoStack.length;
+      pushUndo();
       const gid = nextGroup++;
       const n = addNote({ kind: 'dragStart', l, r, t, group: gid });
       state.draft = { group: gid, lastT: t, lastL: l, lastR: r, startPart: state.part };
@@ -2590,13 +2639,13 @@ function initUI() {
       dragGroups.get(n.group).push(n);
     }
     for (const nodes of dragGroups.values()) {
-      nodes.sort((a, b) => a.t - b.t);
-      const p = partOf(nodes[0].part);
+      const ordered = sortChainNodes(nodes);
+      const p = partOf(ordered[0].part);
       ctx2.save();
       ctx2.lineJoin = 'round'; ctx2.lineCap = 'round';
       for (let pass = 0; pass < 2; pass++) {
         ctx2.beginPath();
-        nodes.forEach((n, i) => { const x = cellCenter(n.l), y = yOfTick(n.t); if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y); });
+        ordered.forEach((n, i) => { const x = cellCenter(n.l), y = yOfTick(n.t); if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y); });
         if (pass === 0) { ctx2.strokeStyle = p.dim + '0.22)'; ctx2.lineWidth = 12; }
         else { ctx2.strokeStyle = p.dim + '0.85)'; ctx2.lineWidth = 3; ctx2.setLineDash([7, 6]); }
         ctx2.stroke();
@@ -2640,7 +2689,7 @@ function initUI() {
 
     // 3) drag draft ghost line
     if (state.draft && lastMouseCell) {
-      const nodes = notes.filter(n => n.group === state.draft.group).sort((a, b) => a.t - b.t);
+      const nodes = sortChainNodes(notes.filter(n => n.group === state.draft.group));
       const last = nodes[nodes.length - 1];
       if (last) {
         const p = partOf(last.part);
@@ -2815,9 +2864,10 @@ function initUI() {
     if (pos.t <= d.lastT) {
       // Shift+点击 落在最后一个轨迹点上：把它直接转成终点，不再多生成一个点
       if (shift) {
-        const nodes = curNotes().filter(n => n.group === d.group).sort((a, b) => a.t - b.t);
+        const nodes = sortChainNodes(curNotes().filter(n => n.group === d.group));
         const last = nodes[nodes.length - 1];
         if (last && last.kind === 'dragLine' && last.t === pos.t && last.l === pos.l) {
+          pushUndo();
           last.kind = 'dragEnd';
           state.draft = null; setSelSingle(last.uid);
           setStatus('拖拽链已完成（最后一点已作为终点）', 'ok'); refreshAll(); return;
@@ -2828,12 +2878,14 @@ function initUI() {
     if (shift) {
       // 结束：只在点击位置放一个终点；若该位置已被其他音符占用则拒绝
       if (noteAt(pos.l, pos.t)) { setStatus('终点位置已有其他音符，请换一个位置', 'warn'); return; }
+      pushUndo();
       const endN = addNote({ kind: 'dragEnd', l: pos.l, r: state.row, t: pos.t, group: d.group });
       state.draft = null; setSelSingle(endN.uid);
       setStatus('拖拽链已完成', 'ok'); refreshAll(); return;
     }
-    // 普通点击：一次点击只加一个轨迹点
+    // 普通点击：一次点击只加一个轨迹点（每一步都记录撤销点，Ctrl+Z 可逐步撤回）
     if (noteAt(pos.l, pos.t)) { setStatus('该位置已有音符，不能再放轨迹点', 'warn'); return; }
+    pushUndo();
     const ln = addNote({ kind: 'dragLine', l: pos.l, r: state.row, t: pos.t, group: d.group });
     d.lastT = pos.t; d.lastL = pos.l; d.lastR = state.row;
     setSelSingle(ln.uid);
@@ -2841,10 +2893,11 @@ function initUI() {
   }
   function finishDraftByEnter() {
     const d = state.draft; if (!d) return;
-    const nodes = curNotes().filter(n => n.group === d.group).sort((a, b) => a.t - b.t);
+    const nodes = sortChainNodes(curNotes().filter(n => n.group === d.group));
     const last = nodes[nodes.length - 1];
     if (last && last.kind === 'dragLine') {
       // 回车结束：把最后一个轨迹点原样作为终点，不再额外多出一个点
+      pushUndo();
       last.kind = 'dragEnd';
       state.draft = null; setSelSingle(last.uid);
       setStatus('拖拽链已完成（回车结束，最后一点作为终点）', 'ok'); refreshAll(); return;
@@ -2855,6 +2908,7 @@ function initUI() {
     }
     // 只放了起点：数据要求终点必须在起点之后，只能补一个终点
     const step = snapTicks() || 120;
+    pushUndo();
     const endN = addNote({ kind: 'dragEnd', l: d.lastL, r: d.lastR, t: d.lastT + step, group: d.group });
     state.draft = null; setSelSingle(endN.uid);
     setStatus('拖拽链已完成（回车结束）', 'ok'); refreshAll();
@@ -2864,7 +2918,9 @@ function initUI() {
     const arr = curNotes();
     for (let i = arr.length - 1; i >= 0; i--) if (arr[i].group === d.group) arr.splice(i, 1);
     state.draft = null; clearSel();
+    // 取消整次拖拽链编辑：把本次草稿产生的撤销记录一并丢弃，不留下半成品历史
     if (undoStack.length > draftUndoLen) undoStack.length = draftUndoLen;
+    redoStack.length = 0;
     setStatus('已取消拖拽链', ''); refreshAll();
   }
   function marqueeSelect(mq) {
@@ -2959,8 +3015,8 @@ function initUI() {
       setStatus(`长按音符：向下拖动设定拍数（当前 ${n.len} 拍）`, '');
       refreshAll();
     } else if (state.tool === 'drag') {
-      pushUndo();
       draftUndoLen = undoStack.length;
+      pushUndo();
       const gid = nextGroup++;
       const n = addNote({ kind: 'dragStart', l: pos.l, r: state.row, t: pos.t, group: gid });
       state.draft = { group: gid, lastT: pos.t, lastL: pos.l, lastR: state.row, startPart: state.part };
@@ -3005,6 +3061,7 @@ function initUI() {
       }
       d.moved = true;
       for (const it of d.items) { it.note.l = it.l0 + dl; it.note.t = it.t0 + dtt; }
+      normalizeChains();
       refreshInspector();
     } else if (d.mode === 'holdResize') {
       const len = clamp(Math.round((snapT(tickOfY(m.y)) - n.t) / 480), 1, 64);
@@ -3198,20 +3255,28 @@ function initUI() {
   }
 
   // ---------------- toolbar state ----------------
-  function setTool(t) {
-    if (t !== 'drag' && state.draft) cancelDraft();
+  function applyTool(t) {
     state.tool = t;
     for (const el of $$('#toolGrid .tool')) el.classList.toggle('active', el.dataset.tool === t);
     canvas.style.cursor = t === 'select' ? 'default' : 'crosshair';
     if (typeof stageCanvas !== 'undefined') stageCanvas.style.cursor = t === 'select' ? 'default' : 'crosshair';
+  }
+  function setTool(t) {
+    // 拖拽链尚未确定时切换音符类型（工具）：取消这一次的拖拽链编辑（移除本次草稿节点）
+    if (state.draft && t !== 'drag') cancelDraft();
+    applyTool(t);
     setStatus(hintText(), '');
   }
   function setPart(p) {
+    // 拖拽链尚未确定时切换部位（手/膝/脚）：同样取消这一次的拖拽链编辑
+    if (state.draft) cancelDraft();
     state.part = p;
     for (const el of $$('#partRow .partbtn')) el.classList.toggle('active', +el.dataset.part === p);
     refreshInspectorImageOnly();
   }
   function setRow(r) {
+    // 拖拽链尚未确定时切换八度行：取消这一次的拖拽链编辑
+    if (state.draft) cancelDraft();
     state.row = r;
     for (const el of $$('#rowGrid .rowbtn')) el.classList.toggle('active', +el.dataset.row === r);
   }
@@ -3334,6 +3399,7 @@ function initUI() {
   }
 
   function refreshAll() {
+    normalizeChains();
     refreshTabs(); refreshStats(); refreshValidation(); refreshInspector();
     $('#inpTitle').value = state.title; $('#inpArtist').value = state.artist;
     if (!player.playing) setStatusIdleMaybe();
