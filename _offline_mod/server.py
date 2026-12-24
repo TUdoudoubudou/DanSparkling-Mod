@@ -261,7 +261,12 @@ def _costume_catalog():
                 # loadCostumeData calls ToString() on all of these with no
                 # null guard; omitting any one of them causes an NRE.
                 "abil_d": 100, "abil_r": 100, "abil_a": 100, "abil_c": 100,
-                "color1": "FFFFFF", "color2": "FFFFFF",
+                # color1 -> colors, color2 -> subColors. moveActiveItemTab
+                # splits both by '/' and indexes [0..var-1] for the color
+                # capsule dots, so both MUST carry var entries or the
+                # wardrobe throws IndexOutOfRange on multi-color items.
+                "color1": "/".join(["FFFFFF"] * var),
+                "color2": "/".join(["FFFFFF"] * var),
                 # Owned bit per color: showColorVar does owned.Split('/')[i]
                 # for i in 0..var-1, so the segment count MUST equal var.
                 "preown": "/".join(["1"] * var),
