@@ -10,7 +10,7 @@
 
 | 组件 | 目录 / 文件 | 作用 |
 |---|---|---|
-| 离线补丁 + 本地服 | `_offline_mod\`、`install.bat` | 把接口地址改到 `127.0.0.1:8080`，本地提供账号、曲目、服装、等级、货币等全部数据；成绩写入 `_offline_mod\scores.json` |
+| 离线补丁 + 本地服 | `_offline_mod\`、`install.bat` | 把接口地址改到 `127.0.0.1:8080`，本地提供账号、曲目、等级、货币等全部数据，并解锁全部内容（商店 27 个背景、10 个货币/增益商品、衣橱 13 类 355 件服装、4 个战斗道具，全部免费可选可穿戴）；成绩写入 `_offline_mod\scores.json` |
 | VrmMod | `VrmMod.dll`、`_vrm_mod\` | 用任意 `.vrm` / `.glb` / `.gltf` 替换角色；支持 SteamVR / OpenVR 全身追踪；无 VR 设备时不会误启动 SteamVR |
 | SongMod | `SongMod.dll`、`_custom_songs\` | 运行时加载自制歌曲（音乐、试听、封面、谱面），独立目录、独立日志 |
 | OfflineFix | `OfflineFix.dll` | 拦截本地服偶发异常引起的断线弹窗与自动退出，记录到 `_offline_mod\offline_fix.log` |

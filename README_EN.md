@@ -10,7 +10,7 @@ The official game servers are shut down, and the vanilla game cannot replace the
 
 | Component | Path | Description |
 |---|---|---|
-| Offline patch + local server | `_offline_mod\`, `install.bat` | Rewrites the API base URL to `127.0.0.1:8080` and serves account, tracks, costumes, levels, currency, etc. locally. Scores are saved to `_offline_mod\scores.json`. |
+| Offline patch + local server | `_offline_mod\`, `install.bat` | Rewrites the API base URL to `127.0.0.1:8080` and serves account, tracks, levels, currency, etc. locally, with everything unlocked (27 shop backgrounds, 10 currency/buff goods, 13 wardrobe categories with 355 costumes, 4 in-game items — all free to pick and wear). Scores are saved to `_offline_mod\scores.json`. |
 | VrmMod | `VrmMod.dll`, `_vrm_mod\` | Replace the player with any `.vrm` / `.glb` / `.gltf` model; SteamVR / OpenVR full-body tracking; no accidental SteamVR launch when no headset is present. |
 | SongMod | `SongMod.dll`, `_custom_songs\` | Loads custom songs (audio, preview, cover, chart) at runtime from a dedicated folder with its own log. |
 | OfflineFix | `OfflineFix.dll` | Safety net that suppresses residual disconnect popups / auto-quit caused by local-server hiccups and logs diagnostics to `_offline_mod\offline_fix.log`. |

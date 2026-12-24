@@ -67,8 +67,11 @@ JUDGE_DATA = [
     for i, n in enumerate(JUDGE_NAMES)
 ]
 # loadDefaultData always allocates ingameItemData[4]; provide all four.
+# price=0 makes every battle item free: ReadyAction.toggleIngameItem only
+# rejects a pick when the sum of selected prices exceeds the player's coin.
 INGAME_ITEMS = [
-    {"type": i, "name": "item_%d" % i, "price": 0} for i in range(4)
+    {"type": i, "name": "ready-item%02d" % (i + 1), "price": 0}
+    for i in range(4)
 ]
 # Language strings are actually loaded from local XML (XML/Language), but
 # loadDefaultData still casts this to JArray and foreach-es it.
@@ -101,13 +104,22 @@ DEFAULT_GLOBALSET = {
     "DisplayInfo": {"anim_time": 0, "anim_scale": 1, "min_combo": 0, "min_digit": 0},
     # loadDefaultData enumerates GlobalSet.CostumeType (Body..Acc_leg, 13 values)
     # and looks up globalset["ItemTypeNameKey"][<enum name>], requiring >= 13 entries.
-    # Use real language keys from XML/Language for each costume slot.
+    # These are passed to UI text updateKey(), so they must be the slot-category
+    # label keys (popup-costume-tap-*) from XML/Language, not costume names.
     "ItemTypeNameKey": {
-        "Body": "cos-body1", "Skin": "cos-skin1", "Top": "cos-top1",
-        "Bottom": "cos-bottom1", "Shoe": "cos-shoe1", "Hair": "cos-hair1",
-        "Eye": "cos-eye1", "Lip": "cos-lip1", "Acc_ear": "cos-acc-ear1",
-        "Acc_eye": "cos-acc-eye1", "Acc_face": "cos-acc-face1",
-        "Acc_hand": "cos-acc-hand1", "Acc_leg": "cos-acc-leg1",
+        "Body": "popup-costume-tap-body-body",
+        "Skin": "popup-costume-tap-body-skin",
+        "Top": "popup-costume-tap-top",
+        "Bottom": "popup-costume-tap-bottom",
+        "Shoe": "popup-costume-tap-shoe",
+        "Hair": "popup-costume-tap-hair",
+        "Eye": "popup-costume-tap-body-eye",
+        "Lip": "popup-costume-tap-body-lip",
+        "Acc_ear": "popup-costume-tap-acc-ear",
+        "Acc_eye": "popup-costume-tap-acc-eye",
+        "Acc_face": "popup-costume-tap-acc-face",
+        "Acc_hand": "popup-costume-tap-acc-hand",
+        "Acc_leg": "popup-costume-tap-acc-leg",
     },
 }
 
@@ -158,84 +170,219 @@ def default_data():
     )
 
 
-def costume_data():
-    # CostumeType enum: Body=0, Skin=1, Top=2, Bottom=3, Shoe=4, Hair=5,
-    # Eye=6, Lip=7, Acc_ear=8, Acc_eye=9, Acc_face=10, Acc_hand=11, Acc_leg=12.
-    # CostumeManager.wearMyCostume() iterates every type and reads
-    # itemData[type][index]; missing Skin caused KeyNotFoundException and the
-    # character rendered as a plain white body. Supply real Resources paths
-    # extracted from globalgamemanagers ResourceManager container.
-    specs = [
-        # type, lang prefix, fbx for idx0, fbx for idx1, path idx0, path idx1
-        (0,  "body",   "FBX/body/bodies",      "FBX/body/bodies",      "/body/0001_a_",      "/body/0002_a_"),
-        (1,  "skin",   "FBX/body/bodies",      "FBX/body/bodies",      "/skin/0001_a_",      "/skin/0002_a_"),
-        (2,  "top",    "FBX/top/0000",         "FBX/top/0001",         "/top/0000_a_",       "/top/0001_a_"),
-        (3,  "bottom", "FBX/bottom/0000",      "FBX/bottom/0001",      "/bottom/0000_a_",    "/bottom/0001_a_"),
-        (4,  "shoe",   "FBX/shoe_normal/0000", "FBX/shoe_normal/0001", "/shoe_normal/0000_a_", "/shoe_normal/0001_a_"),
-        (5,  "hair",   "FBX/hair/0001",        "FBX/hair/0002",        "/hair/0001_a_",      "/hair/0002_a_"),
-        (6,  "eye",    "FBX/body/bodies",      "FBX/body/bodies",      "/eye/0000_a_",       "/eye/0001_a_"),
-        (7,  "lip",    "FBX/body/bodies",      "FBX/body/bodies",      "/lip/0000_a_",       "/lip/0001_a_"),
-        (8,  "acc-ear",  "FBX/acc_ear/0001",   "FBX/acc_ear/0002",     "/acc_ear/0001_a_",   "/acc_ear/0002_a_"),
-        (9,  "acc-eye",  "FBX/acc_eye/0001",   "FBX/acc_eye/0002",     "/acc_eye/0001_a_",   "/acc_eye/0002_a_"),
-        (10, "acc-face", "FBX/acc_face/0001",  "FBX/acc_face/0002",    "/acc_face/0001_a_",  "/acc_face/0002_a_"),
-        (11, "acc-hand", "FBX/acc_hand/0001",  "FBX/acc_hand/0002",    "/acc_hand/0001_a_",  "/acc_hand/0002_a_"),
-        (12, "acc-leg",  "FBX/acc_leg/0000",   "FBX/acc_leg/0001",     "/acc_leg/0000_a_",   "/acc_leg/0001_a_"),
-    ]
+# Costume catalogue: every wearable asset in the game's resource container
+# (Resources/Items/Prefab, /Thumb, /Texture), verified color-by-color against
+# the container listing (a variation count N means files "_01".."_0N" exist
+# for both the thumbnail and the texture).
+#   (CostumeType, language-key prefix, "dir/name:variations[b] ...")
+#   trailing "b" = onepiece: offpart "Bottom" merges the Top (type 2) slot.
+# Every entry MUST be marked default=1: loadCostumeData only parses
+# price / currency / shop / shop_on inside the default branch, so a
+# non-default entry ends up with shop_on=0 and showItemList skips it.
+# price=0 + currency=1 + shop=1 => free, already owned (preown all "1"),
+# listed in the wardrobe and wear-able immediately.
+COSTUME_SPEC = [
+    (0, "cos-body", "body/0001_a:1"),
+    (1, "cos-skin", "skin/0001_a:1 skin/0001_b:1 skin/0001_c:1 skin/0001_d:1 skin/0001_e:1 skin/0001_f:1 skin/0001_g:1 skin/0001_h:1 skin/0001_i:1 skin/0001_j:1 skin/0001_k:1 skin/0001_l:1 skin/0001_m:1 skin/0001_n:1 skin/0001_o:1 skin/0001_p:1 skin/0001_q:1 skin/0001_r:1 skin/0001_s:1 skin/0001_t:1 skin/0001_u:1 skin/0001_v:1"),
+    (2, "cos-top", "top/0000_a:3 top/0000_b:1 top/0000_c:2 top/0000_d:2 top/0000_e:2 top/0000_f:2 top/0000_g:9 top/0000_h:2 top/0001_a:8 top/0002_a:8 top/0003_a:9 top/0003_b:9 top/0003_c:9 top/0004_a:2 top/0005_a:7 top/0006_a:8 top/0007_a:3 top/0007_b:1 top/0007_c:1 top/0008_a:2 top/0009_a:1 top/0010_a:3 top/0010_b:3 top/0010_c:2 top/0010_d:5 top/0010_e:7 top/0011_a:3 top/0011_b:1 top/0012_a:1 top/0013_a:6 top/0013_b:6 top/0014_a:7 top/0015_a:3 top/0016_a:5 top/0017_a:3 top/0018_a:3 top/0019_a:3 top/0020_a:3 top/0021_a:3 top/0022_a:3 top/0023_a:3 top/0024_a:8 top/0024_b:6 top/0025_a:9 top/0025_b:9 top/0025_c:9 top/0025_d:9 top/0025_e:9 top/0026_a:9 top/0026_b:9 top/0027_a:9 onepiece/0001_a:4b onepiece/0001_b:1b onepiece/0002_a:3b onepiece/0003_a:5b onepiece/0003_b:1b onepiece/0004_a:1b onepiece/0005_a:2b onepiece/0005_b:1b onepiece/0006_a:3b onepiece/0007_a:5b onepiece/0008_a:5b onepiece/0009_a:5b onepiece/0010_a:6b onepiece/0010_b:4b onepiece/0011_a:6b onepiece/0012_a:4b onepiece/0013_a:9b"),
+    (3, "cos-bottom", "bottom/0000_a:3 bottom/0001_a:9 bottom/0001_b:9 bottom/0002_a:9 bottom/0002_b:9 bottom/0002_c:9 bottom/0003_a:2 bottom/0003_b:2 bottom/0004_a:8 bottom/0005_a:8 bottom/0005_b:1 bottom/0005_c:2 bottom/0005_d:7 bottom/0005_e:7 bottom/0006_a:3 bottom/0007_a:7 bottom/0008_a:9 bottom/0008_b:7 bottom/0009_a:3 bottom/0010_a:9 bottom/0010_b:9 bottom/0011_a:3 bottom/0012_a:5 bottom/0013_a:8 bottom/0014_a:9 bottom/0015_a:9 bottom/0016_a:9 bottom/0016_b:9"),
+    (4, "cos-shoe", "shoe_normal/0000_a:1 shoe_normal/0000_b:9 shoe_normal/0001_a:9 shoe_normal/0002_a:2 shoe_normal/0003_a:2 shoe_normal/0004_a:1 shoe_normal/0005_a:1 shoe_normal/0006_a:4 shoe_normal/0007_a:6 shoe_normal/0008_a:2 shoe_normal/0009_a:2 shoe_normal/0010_a:9 shoe_normal/0011_a:4 shoe_normal/0012_a:6 shoe_normal/0013_a:7 shoe_normal/0014_a:3 shoe_heel/0001_a:2 shoe_heel/0002_a:9 shoe_heel/0002_b:9 shoe_heel/0003_a:9 shoe_heel/0004_a:3 shoe_highheel/0001_a:4 shoe_highheel/0001_b:9 shoe_highheel/0002_a:9 shoe_highheel/0003_a:9"),
+    (5, "cos-hair", "hair/0001_a:3 hair/0002_a:5 hair/0003_a:5 hair/0004_a:6 hair/0005_a:4 hair/0006_a:6 hair/0007_a:5 hair/0008_a:3 hair/0009_a:4 hair/0010_a:8 hair/0011_a:8 hair/0012_a:9 hair/0013_a:9 hair/0014_a:9 hair/0015_a:9 hair/0016_a:5 hair/0017_a:4 hair/0018_a:9 hair/0019_a:9 hair/0020_a:9 hair/0021_a:9 hair/0022_a:9 hair/0023_a:9 hair/0024_a:9 hair/0025_a:9 hair/0026_a:9 hair/0027_a:9 hair/0028_a:9 hair/0029_a:9 hair/0030_a:9 hair/0031_a:9 hair/0032_a:9 hair/0033_a:8 hair/0034_a:9"),
+    (6, "cos-eye", "eye/0000_a:7 eye/0001_a:9 eye/0002_a:6 eye/0003_a:5 eye/0004_a:1 eye/0005_a:1 eye/0006_a:1 eye/0007_a:9 eye/0008_a:4 eye/0009_a:6 eye/0010_a:7 eye/0011_a:4 eye/0012_a:3 eye/0013_a:6 eye/0014_a:2 eye/0014_b:1 eye/0015_a:2 eye/0015_b:1 eye/0016_a:7 eye/0017_a:5 eye/0018_a:6 eye/0019_a:9 eye/0020_a:1 eye/0020_b:1 eye/0021_a:5 eye/0021_b:9 eye/0022_a:9 eye/0023_a:7 eye/0024_a:9 eye/0025_a:1 eye/0025_b:1 eye/0025_c:1 eye/0026_a:1 eye/0026_b:1 eye/0027_a:6 eye/0027_b:6 eye/0028_a:7 eye/0029_a:2 eye/0029_b:1 eye/0030_a:6 eye/0031_a:4 eye/0032_a:9 eye/0033_a:9 eye/0034_a:9 eye/0035_a:9 eye/0036_a:9 eye/0037_a:9 eye/0037_b:9 eye/0038_a:9 eye/0039_a:9 eye/0040_a:9 eye/0041_a:9 eye/0042_a:9"),
+    (7, "cos-lip", "lip/0000_a:1 lip/0001_a:1 lip/0002_a:1 lip/0003_a:1 lip/0004_a:1 lip/0005_a:1 lip/0006_a:1 lip/0007_a:1 lip/0008_a:1 lip/0009_a:1 lip/0010_a:1 lip/0011_a:1 lip/0012_a:1 lip/0013_a:1 lip/0014_a:1 lip/0015_a:1 lip/0016_a:3 lip/0016_b:1 lip/0016_c:1 lip/0017_a:3 lip/0017_b:1 lip/0017_c:1 lip/0018_a:1 lip/0019_a:1 lip/0020_a:1 lip/0021_a:1 lip/0022_a:1 lip/0023_a:1 lip/0024_a:1 lip/0025_a:1 lip/0026_a:1 lip/0027_a:1 lip/0028_a:1 lip/0029_a:1 lip/0030_a:1 lip/0031_a:1 lip/0032_a:1 lip/0033_a:1 lip/0034_a:1 lip/0035_a:1"),
+    (8, "cos-accear", "acc_ear/0001_a:1 acc_ear/0002_a:2 acc_ear/0003_a:3 acc_ear/0004_a:2 acc_ear/0005_a:2 acc_ear/0006_a:2 acc_ear/0007_a:2 acc_ear/0008_a:2 acc_ear/0009_a:1 acc_ear/0009_b:9 acc_ear/0010_a:2 acc_ear/0011_a:3 acc_ear/0012_a:1 acc_ear/0013_a:4"),
+    (9, "cos-acceye", "acc_eye/0001_a:2 acc_eye/0002_a:3 acc_eye/0003_a:3 acc_eye/0004_a:1 acc_eye/0005_a:6 acc_eye/0006_a:6 acc_eye/0007_a:6 acc_eye/0008_a:6 acc_eye/0009_a:1 acc_eye/0010_a:1 acc_eye/0011_a:1 acc_eye/0012_a:1 acc_eye/0012_b:1 acc_eye/0013_a:1"),
+    (10, "cos-accface", "acc_face/0001_a:1 acc_face/0001_b:1 acc_face/0001_c:1 acc_face/0001_d:1 acc_face/0001_e:1 acc_face/0001_f:1 acc_face/0001_g:1 acc_face/0001_h:1 acc_face/0002_a:9 acc_face/0003_a:1 acc_face/0004_a:1 acc_face/0005_a:1 acc_face/0006_a:1 acc_face/0007_a:3 acc_face/0008_a:1 acc_face/0009_a:2 acc_face/0010_a:1 acc_face/0011_a:1 acc_face/0012_a:1 acc_face/0013_a:1 acc_face/0014_a:6 acc_face/0015_a:7 acc_face/0016_a:8 acc_face/0017_a:3"),
+    (11, "cos_acchand", "acc_hand/0001_a:2 acc_hand/0002_a:4 acc_hand/0003_a:4 acc_hand/0004_a:9 acc_hand/0004_b:3 acc_hand/0005_a:3 acc_hand/0006_a:4 acc_hand/0006_b:3 acc_hand/0007_a:4 acc_hand/0007_b:3 acc_hand/0008_a:7 acc_hand/0009_a:1 acc_hand/0009_b:5"),
+    (12, "cos_accleg", "acc_leg/0000_a:3 acc_leg/0000_b:9 acc_leg/0000_c:9 acc_leg/0001_a:4 acc_leg/0001_b:8 acc_leg/0001_c:8 acc_leg/0002_a:7 acc_leg/0002_b:7 acc_leg/0002_c:7 acc_leg/0002_d:4 acc_leg/0002_e:2 acc_leg/0002_f:2 acc_leg/0002_g:9 acc_leg/0002_h:9 acc_leg/0002_i:9 acc_leg/0003_a:2 acc_leg/0003_b:9 acc_leg/0003_c:4 acc_leg/0003_d:9"),
+]
+
+# Number of name language keys (cos-*1..N) in XML/Language per prefix.
+COSTUME_KEY_COUNTS = {
+    "cos-body": 6, "cos-skin": 22, "cos-top": 60, "cos-bottom": 28,
+    "cos-shoe": 25, "cos-hair": 34, "cos-eye": 53, "cos-lip": 40,
+    "cos-accear": 14, "cos-acceye": 14, "cos-accface": 24,
+    "cos_acchand": 12, "cos_accleg": 19,
+}
+
+# CostumeType enum names used by sendCosData's form arrays (type[]/item[]/color[]).
+COSTUME_TYPE_NAMES = {
+    "Body": 0, "Skin": 1, "Top": 2, "Bottom": 3, "Shoe": 4, "Hair": 5,
+    "Eye": 6, "Lip": 7, "Acc_ear": 8, "Acc_eye": 9, "Acc_face": 10,
+    "Acc_hand": 11, "Acc_leg": 12,
+}
+
+_COSTUME_CACHE = None
+
+
+def _parse_costume_spec():
+    out = []
+    for ctype, prefix, spec in COSTUME_SPEC:
+        entries = []
+        for tok in spec.split():
+            path_part, var_part = tok.rsplit(":", 1)
+            off = var_part.endswith("b")
+            var = int(var_part.rstrip("b"))
+            d, name = path_part.split("/", 1)
+            entries.append((d, name, var, off))
+        out.append((ctype, prefix, entries))
+    return out
+
+
+def _costume_catalog():
+    """Return (items_payload, by_type). by_type[type] = [(index, var), ...]"""
+    global _COSTUME_CACHE
+    if _COSTUME_CACHE is not None:
+        return _COSTUME_CACHE
     items = []
-    for ctype, lang, fbx0, fbx1, path0, path1 in specs:
-        for idx in (0, 1):
-            # Wear() appends the variation suffix ("01") to tex_path, so the
-            # path field ends with '_' to form e.g. .../0001_a_01.
-            suffix = path0 if idx == 0 else path1
-            fbx = fbx0 if idx == 0 else fbx1
+    by_type = {}
+    for ctype, prefix, entries in _parse_costume_spec():
+        nkeys = COSTUME_KEY_COUNTS.get(prefix, len(entries))
+        for idx, (d, name, var, off) in enumerate(entries):
+            base = name.split("_", 1)[0]
+            if d == "body" or d == "skin":
+                # bodies prefab is only used for type 0/1 display meshes.
+                fbx = "FBX/body/bodies"
+            elif d == "eye":
+                fbx = "FBX/eye/eye"
+            elif d == "lip":
+                fbx = "FBX/lip/mouth"
+            else:
+                fbx = "FBX/%s/%s" % (d, base)
             items.append({
                 "type": str(ctype), "index": idx,
-                "name-lang": "cos-%s%d" % (lang, idx + 1),
+                "name-lang": "%s%d" % (prefix, (idx % nkeys) + 1),
                 "fbx": fbx, "FBX": "", "Prefab": "", "Texture": "",
-                "path": suffix, "Thumb": "", "var": 0, "default": 1,
-                "offpart": "", "price": 0, "currency": 0,
+                # Wear()/Thumbnail append "01" or "0<color>" to this prefix.
+                "path": "/%s/%s_" % (d, name),
+                "Thumb": "", "var": var, "default": 1,
+                "offpart": "Bottom" if off else "",
+                "price": 0, "currency": 1, "shop": 1,
                 # loadCostumeData calls ToString() on all of these with no
                 # null guard; omitting any one of them causes an NRE.
-                "shop": 0, "abil_d": 100, "abil_r": 100,
-                "abil_a": 100, "abil_c": 100,
-                "color1": "FFFFFF", "color2": "FFFFFF", "preown": "1",
+                "abil_d": 100, "abil_r": 100, "abil_a": 100, "abil_c": 100,
+                "color1": "FFFFFF", "color2": "FFFFFF",
+                # Owned bit per color: showColorVar does owned.Split('/')[i]
+                # for i in 0..var-1, so the segment count MUST equal var.
+                "preown": "/".join(["1"] * var),
             })
-    # getCosData() fallback preset sets Hair (type 5) to index 11 when the
-    # server returns no preset. Without this entry wearMyCostume() throws
-    # KeyNotFoundException '11' on every scene.
-    items.append({
-        "type": "5", "index": 11, "name-lang": "cos-hair12",
-        "fbx": "FBX/hair/0011", "FBX": "", "Prefab": "", "Texture": "",
-        "path": "/hair/0011_a_", "Thumb": "", "var": 0, "default": 1,
-        "offpart": "", "price": 0, "currency": 0,
-        "shop": 0, "abil_d": 100, "abil_r": 100, "abil_a": 100, "abil_c": 100,
-        "color1": "FFFFFF", "color2": "FFFFFF", "preown": "1",
-    })
+            by_type.setdefault(ctype, []).append((idx, var))
+    _COSTUME_CACHE = (items, by_type)
+    return _COSTUME_CACHE
+
+
+def costume_data():
+    items, _ = _costume_catalog()
     return ok(data=items)
+
+
+def costume_type_index(value):
+    """Accept CostumeType enum names ("Body") or numeric strings."""
+    if isinstance(value, str):
+        s = value.strip()
+        if s in COSTUME_TYPE_NAMES:
+            return COSTUME_TYPE_NAMES[s]
+        try:
+            return int(float(s))
+        except ValueError:
+            return -1
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return -1
+
+
+def default_preset():
+    # getCosData reads worn slots 0..7 (Body..Lip) from the returned array.
+    return [{"type": t, "item": 0, "color": 1} for t in range(8)]
+
+
+def normalize_preset(raw):
+    """Coerce a stored preset into a valid loadPreset payload.
+
+    Clamps every (type,item,color) to entries that really exist so
+    getCosData/wearMyCostume can never throw KeyNotFound / index errors.
+    Always returns the 8 core slots (0..7); accessory slots 8..12 are kept
+    only when explicitly equipped (item >= 0).
+    """
+    _, by_type = _costume_catalog()
+    slots = {}
+    if isinstance(raw, list):
+        for e in raw:
+            if not isinstance(e, dict):
+                continue
+            t = costume_type_index(e.get("type"))
+            if t < 0 or t > 12 or t in slots:
+                continue
+            entries = by_type.get(t, [])
+            if not entries:
+                continue
+            it = _to_int(e.get("item"), 0)
+            if it < 0 or it >= len(entries):
+                continue
+            var = entries[it][1]
+            col = _to_int(e.get("color"), 1)
+            if col < 1 or col > var:
+                col = 1
+            slots[t] = {"type": t, "item": it, "color": col}
+    out = []
+    for t in range(8):
+        out.append(slots.get(t) or {"type": t, "item": 0, "color": 1})
+    for t in range(8, 13):
+        if t in slots:
+            out.append(slots[t])
+    return out
+
+
+# Shop goods data. Everything is free (price 0) and already owned
+# (currency 0 -> parser sets own=1, no purchase step).
+# Backgrounds: Tab 0 in the shop UI (goodsShopData[0]); TitleVideo.setBG and
+# the thumbnail grid both use goodsShopData[0][i].path under
+# Resources/Backgrounds/Video and /Backgrounds/Thumb.
+SHOP_BG_PATHS = ["BG-%02d" % i for i in range(1, 25)] + ["BG-97", "BG-98", "BG-99"]
+# Currency & buff goods: Tab 1 (goodsShopData[1]); thumbnails are loaded as
+# Resources.Load("Images/UI/Goods/" + path).
+SHOP_CURRENCY_PATHS = [
+    "coin_1000", "coin_10000", "coin_100000",
+    "gem_1000", "gem_3000", "gem_10000",
+]
+SHOP_BUFF_PATHS = ["buff_coin", "buff_exp", "buff_health", "buff_star"]
 
 
 def goods_data():
     # goodsShopData is a Dictionary<tab, Dictionary<index, item>>. The parser
     # does goodsShopData[tab].Add(index, item) with NO ContainsKey guard on the
-    # inner dict -> duplicate (tab,index) throws "An item with the same key has
-    # already been added" and kills TitleLoad.Start. So return exactly ONE item
-    # with unique tab+index. TitleVideo.setBG() reads goodsShopData[0][0].path.
-    # TitleVideo.setBG() does Resources.Load<VideoClip>(bgVideoPath + "/" + path)
-    # with bgVideoPath="Backgrounds/Video". Actual VideoClip names in
-    # resources.assets are BG-01..BG-24 (two digits), so the old "BG-0" never
-    # loaded and the player background video stayed empty/frozen.
-    bg = {
-        "type": "0", "index": 0, "namekey": "bg_0", "desckey": "",
-        "path": "BG-01", "target": "", "number": 0, "price": 0, "currency": 0,
-    }
-    # ShopManager.OnEnable reads goodsShopData[1].Count in addition to [0].Count.
-    # A second (owned, free) tab item keeps the local shop from throwing
-    # KeyNotFoundException ("Failed to Connect GoodsShop" -> disconnect quit).
-    bonus = {
-        "type": "1", "index": 0, "namekey": "goods_0", "desckey": "",
-        "path": "", "target": "", "number": 0, "price": 0, "currency": 0,
-    }
-    return ok(data=[bg, bonus])
+    # inner dict -> duplicate (tab,index) throws and kills TitleLoad.Start.
+    goods = []
+    for i, path in enumerate(SHOP_BG_PATHS):
+        goods.append({
+            "type": "0", "index": i,
+            "namekey": "shp-bg-name%02d" % (i + 1),
+            # shp-bg-desc01..24 exist; the 3 bonus backgrounds have no desc key.
+            "desckey": ("shp-bg-desc%02d" % (i + 1)) if i < 24 else "",
+            "path": path, "target": "", "number": 0,
+            "price": 0, "currency": 0,
+        })
+    idx = 0
+    for i, path in enumerate(SHOP_CURRENCY_PATHS):
+        goods.append({
+            "type": "1", "index": idx,
+            "namekey": "shp-curr-name%02d" % (i + 1),
+            "desckey": "shp-curr-desc%02d" % (i + 1),
+            "path": path, "target": "", "number": 0,
+            "price": 0, "currency": 0,
+        })
+        idx += 1
+    for i, path in enumerate(SHOP_BUFF_PATHS):
+        goods.append({
+            "type": "1", "index": idx,
+            "namekey": "shp-buff-name%02d" % (i + 1),
+            "desckey": "shp-buff-desc%02d" % (i + 1),
+            "path": path, "target": "", "number": 0,
+            "price": 0, "currency": 0,
+        })
+        idx += 1
+    return ok(data=goods)
 
 
 CUSTOM_SONG_BASE_ID = 900  # must match CustomSongs.BaseResId in SongMod.dll
@@ -825,8 +972,15 @@ def build_response(path, fields):
         pr = load_scores()["profile"]
         return ok(data={"index": _to_int(pr.get("emblem"))})
     if p.endswith("/user/getmygoods"):
+        # Every shop good is free/owned in the offline server; return them all
+        # (in addition to anything saved) so GetMyGoods marks every item owned.
         pr = load_scores()["profile"]
-        return ok(data=pr.get("my_goods", []))
+        owned = list(pr.get("my_goods", []))
+        for g in goods_data()["data"]:
+            entry = {"type": _to_int(g.get("type")), "index": _to_int(g.get("index"))}
+            if entry not in owned:
+                owned.append(entry)
+        return ok(data=owned)
     if p.endswith("/user/getindexes") or p.endswith("/costume/getindexes"):
         # <getSlotIndexes>d__265 iterates response["data"] as a JArray of
         # JArrays; a JObject here makes JToken["index"] return null -> NRE.
@@ -836,18 +990,24 @@ def build_response(path, fields):
         return ok(data=pr.get("my_costume", []))
     if p.endswith("/costume/loadpreset"):
         pr = load_scores()["profile"]
-        return ok(data=pr.get("preset", []))
+        return ok(data=normalize_preset(pr.get("preset", [])))
     if p.endswith("/costume/savepreset"):
+        # sendCosData submits type[] as CostumeType.ToString() names
+        # ("Body", "Skin", ...), not numbers, and item[]/color[] in the same order.
         types = _field_list(fields, "type")
         items = _field_list(fields, "item")
         colors = _field_list(fields, "color")
         preset = []
         for i, t in enumerate(types):
-            preset.append({
-                "type": _to_int(t),
-                "item": _to_int(items[i]) if i < len(items) else 0,
-                "color": _to_int(colors[i]) if i < len(colors) else 1,
-            })
+            ct = costume_type_index(t)
+            if ct < 0 or ct > 12:
+                continue
+            it = _to_int(items[i]) if i < len(items) else 0
+            col = _to_int(colors[i]) if i < len(colors) else 1
+            if it < 0:
+                continue
+            preset.append({"type": ct, "item": it, "color": col})
+        preset = normalize_preset(preset)
         mutate_profile(lambda pr, d: pr.update(preset=preset))
         # sendCosData reads result.ability.{durable,rescue,accuracy,correct}.
         return ok(ability={"durable": 100, "rescue": 100, "accuracy": 100, "correct": 100})

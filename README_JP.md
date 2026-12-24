@@ -10,7 +10,7 @@
 
 | コンポーネント | パス | 内容 |
 |---|---|---|
-| オフラインパッチ + ローカルサーバー | `_offline_mod\`、`install.bat` | API 接続先を `127.0.0.1:8080` に書き換え、アカウント・楽曲・衣装・レベル・通貨などのデータをローカルで提供。スコアは `_offline_mod\scores.json` に保存 |
+| オフラインパッチ + ローカルサーバー | `_offline_mod\`、`install.bat` | API 接続先を `127.0.0.1:8080` に書き換え、アカウント・楽曲・レベル・通貨などのデータをローカルで提供し、全コンテンツを解放（ショップ背景 27 種、通貨/バフ 10 種、衣装 13 カテゴリ 355 点、バトルアイテム 4 種、すべて無料で選択・装備可能）。スコアは `_offline_mod\scores.json` に保存 |
 | VrmMod | `VrmMod.dll`、`_vrm_mod\` | `.vrm` / `.glb` / `.gltf` モデルでキャラクターを差し替え。SteamVR / OpenVR 全身トラッキング対応。HMD 未接続時に SteamVR を誤起動しません |
 | SongMod | `SongMod.dll`、`_custom_songs\` | 専用フォルダから自作楽曲（音声・プレビュー・カバー・譜面）を起動時に読み込み |
 | OfflineFix | `OfflineFix.dll` | ローカルサーバー異常による切断ポップアップ／自動終了を抑止し、診断を `_offline_mod\offline_fix.log` に記録 |
